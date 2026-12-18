@@ -11,6 +11,26 @@ Projeto de treino fullstack. Objetivo: praticar Angular moderno (standalone, Sig
 | Banco | MySQL 8.x (tag fixa) |
 | Infra | Docker Compose (sem Sail): `nginx`, `php-fpm`, `mysql`, `node` (opcional) |
 
+## Ambiente de desenvolvimento (Docker)
+
+Tudo roda em containers, com versões fixas (C-01). Requisitos no seu computador: Docker e Docker Compose.
+
+| Serviço | Imagem / versão | Porta no host |
+|---|---|---|
+| `db` | `mysql:8.4.13` | 3307 |
+| `app` | build próprio sobre `php:8.4.29-fpm-bookworm` (Composer 2.9.8, pcov) | só rede interna (9000) |
+| `web` | `nginx:1.30.9-alpine` | 8000 |
+| `front` | `node:22.24.0-alpine` (profile `front`) | 4200 |
+
+Primeiro uso:
+
+```bash
+cp .env.example .env        # depois troque as senhas
+docker compose up -d db     # sobe o banco (cria também o banco de testes)
+```
+
+O Laravel (`backend/`) e o Angular (`frontend/`) são gerados dentro dos containers; as versões finais deles entram aqui quando forem criados (T-003 e T-004).
+
 ## Convenções comuns
 
 Este projeto segue as convenções C-01 a C-14 de [`CONVENTIONS.md`](CONVENTIONS.md) (versões, testes, token, limites de taxa, desempenho, logs, CI, HTTPS, concorrência, busca, exclusão de conta, IDs, dinheiro e datas, contrato). O que mudou aqui por causa delas está em [`docs/adr/0001-adoption-of-common-conventions.md`](docs/adr/0001-adoption-of-common-conventions.md). As versões exatas das ferramentas são registradas no README do código, nos tickets T-002 a T-004.

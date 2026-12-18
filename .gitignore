@@ -1,0 +1,17 @@
+# Segredos: nunca versionar. O modelo sem segredos é o .env.example.
+.env
+
+# Editor e sistema
+.idea/
+.vscode/
+.DS_Store
+
+# Python (script de auditoria dos docs)
+__pycache__/
+
+# Logs e relatórios locais
+*.log
+coverage/
+
+# backend/ e frontend/ têm o próprio .gitignore (gerado pelo Laravel e pelo Angular),
+# que cuida de vendor/, node_modules/, dist/ etc.
