@@ -1,0 +1,595 @@
+openapi: 3.0.3
+info:
+  title: TrilhaDiária API
+  version: 1.0.0
+  description: |
+    Contrato da API do TrilhaDiária. Fonte da verdade entre front e back.
+    - Autenticação: token Bearer (Laravel Sanctum).
+    - Datas de calendário: `YYYY-MM-DD`, sempre no fuso do usuário.
+    - Dias da semana: inteiros ISO 1..7 (1 = segunda, 7 = domingo).
+    - Erros seguem o schema `Error` (`{ message, code, errors? }`). O front decide o comportamento pelo `code` (enum `ErrorCode`), não pela `message`.
+    - Token: Sanctum, expira em **7 dias** (10080 min) e é revogado no logout (convenção C-03).
+    - Limites de taxa (convenção C-04): `POST /auth/login` 5/min por e-mail + IP; `POST /auth/register` 5/min por IP;
+      demais rotas autenticadas 60/min por usuário. Excedido: 429 `TOO_MANY_REQUESTS` com cabeçalho `Retry-After`.
+    - Convenções comuns dos projetos: `CONVENTIONS.md`.
+servers:
+  - url: http://localhost:8000/api
+    description: Desenvolvimento local
+tags:
+  - name: Auth
+  - name: Hábitos
+  - name: Marcações
+  - name: Visões
+
+security:
+  - bearerAuth: []
+
+paths:
+  /auth/register:
+    post:
+      operationId: register
+      tags: [Auth]
+      summary: Cadastrar usuário (limite de 5 por minuto por IP)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '201':
+          description: Usuário criado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [Auth]
+      summary: Entrar (limite de 5 tentativas por minuto por e-mail + IP)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Autenticado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        '422':
+          description: Credenciais inválidas (mensagem genérica) ou campos inválidos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                message: Credenciais inválidas.
+                code: INVALID_CREDENTIALS
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [Auth]
+      summary: Sair (revoga o token atual)
+      responses:
+        '204': { description: Sem conteúdo }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [Auth]
+      summary: Usuário autenticado
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /habits:
+    get:
+      operationId: listHabits
+      tags: [Hábitos]
+      summary: Listar hábitos do usuário
+      parameters:
+        - name: arquivados
+          in: query
+          description: Se `true`, retorna apenas arquivados. Padrão retorna apenas ativos.
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Habit' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+    post:
+      operationId: createHabit
+      tags: [Hábitos]
+      summary: Criar hábito
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HabitInput' }
+      responses:
+        '201':
+          description: Criado
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Habit' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /habits/{habitId}:
+    parameters:
+      - $ref: '#/components/parameters/HabitId'
+    put:
+      operationId: updateHabit
+      tags: [Hábitos]
+      summary: Atualizar hábito
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HabitInput' }
+      responses:
+        '200':
+          description: Atualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Habit' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+    delete:
+      operationId: deleteHabit
+      tags: [Hábitos]
+      summary: Excluir hábito e seus registros
+      responses:
+        '204': { description: Excluído }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /habits/{habitId}/archive:
+    parameters:
+      - $ref: '#/components/parameters/HabitId'
+    patch:
+      operationId: archiveHabit
+      tags: [Hábitos]
+      summary: Arquivar hábito
+      responses:
+        '200':
+          description: Arquivado
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Habit' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /habits/{habitId}/unarchive:
+    parameters:
+      - $ref: '#/components/parameters/HabitId'
+    patch:
+      operationId: unarchiveHabit
+      tags: [Hábitos]
+      summary: Desarquivar hábito
+      responses:
+        '200':
+          description: Desarquivado
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Habit' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /habits/{habitId}/logs/{date}:
+    parameters:
+      - $ref: '#/components/parameters/HabitId'
+      - $ref: '#/components/parameters/Date'
+    put:
+      operationId: markHabitLog
+      tags: [Marcações]
+      summary: Marcar hábito como feito na data (idempotente)
+      description: |
+        Regras, validadas nesta ordem: posse do hábito (404), formato da data (`INVALID_DATE`),
+        data não futura (`DATE_IN_FUTURE`), data entre hoje−7 e hoje no fuso do usuário
+        (`DATE_OUT_OF_RANGE`), hábito ativo (`HABIT_ARCHIVED`) e dia esperado (`DAY_NOT_EXPECTED`).
+        Repetir a chamada não cria duplicata e retorna o mesmo resultado.
+      responses:
+        '200':
+          description: Marcado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LogResult' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/MarkingRuleError' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+    delete:
+      operationId: unmarkHabitLog
+      tags: [Marcações]
+      summary: Desmarcar hábito na data (idempotente)
+      description: Mesmas regras e mesma ordem de validação do `PUT`.
+      responses:
+        '200':
+          description: Desmarcado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LogResult' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/MarkingRuleError' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /today:
+    get:
+      operationId: getToday
+      tags: [Visões]
+      summary: Hábitos esperados no dia, com estado e sequência
+      parameters:
+        - name: date
+          in: query
+          description: >-
+            Data de referência. Padrão é hoje no fuso do usuário. Formato inválido retorna 422 `VALIDATION_ERROR`.
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TodayView' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /week:
+    get:
+      operationId: getWeek
+      tags: [Visões]
+      summary: Grade semanal (segunda a domingo)
+      parameters:
+        - name: start
+          in: query
+          description: >-
+            Segunda-feira da semana. Padrão é a semana atual. Se não for segunda-feira ou for posterior
+            à semana atual, retorna 422 `VALIDATION_ERROR` (campo `start`).
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WeekView' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [Visões]
+      summary: Estatísticas gerais e por hábito
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Stats' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+
+  parameters:
+    HabitId:
+      name: habitId
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+    Date:
+      name: date
+      in: path
+      required: true
+      schema: { type: string, format: date, example: '2026-12-17' }
+
+  responses:
+    Unauthenticated:
+      description: Token ausente ou inválido
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { message: Não autenticado., code: UNAUTHENTICATED }
+    NotFound:
+      description: Recurso inexistente ou de outro usuário
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { message: Recurso não encontrado., code: NOT_FOUND }
+    ValidationError:
+      description: Dados inválidos
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            message: Os dados informados são inválidos.
+            code: VALIDATION_ERROR
+            errors:
+              name: ['O nome deve ter entre 2 e 60 caracteres.']
+    MarkingRuleError:
+      description: |
+        Regra de marcação violada (ou data malformada). O `code` indica qual; a ordem de validação
+        está na descrição do `PUT`. A mesma resposta vale para o `DELETE`.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            invalidDate:
+              summary: Data malformada
+              value: { message: Data inválida. Use o formato AAAA-MM-DD., code: INVALID_DATE }
+            dateInFuture:
+              summary: Data futura
+              value: { message: Não é possível marcar uma data futura., code: DATE_IN_FUTURE }
+            dateOutOfRange:
+              summary: Mais de 7 dias atrás
+              value: { message: Só é possível marcar até 7 dias atrás., code: DATE_OUT_OF_RANGE }
+            habitArchived:
+              summary: Hábito arquivado
+              value: { message: Hábito arquivado não aceita marcações., code: HABIT_ARCHIVED }
+            dayNotExpected:
+              summary: Dia fora da frequência
+              value: { message: O hábito não é esperado neste dia., code: DAY_NOT_EXPECTED }
+    TooManyRequests:
+      description: |
+        Limite de requisições excedido (C-04: login 5/min por e-mail + IP; cadastro 5/min por IP;
+        demais rotas 60/min por usuário).
+      headers:
+        Retry-After:
+          description: Segundos até a próxima tentativa.
+          schema: { type: integer, minimum: 1 }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { message: Muitas tentativas. Aguarde um minuto., code: TOO_MANY_REQUESTS }
+
+  schemas:
+    ErrorCode:
+      type: string
+      description: |
+        Códigos estáveis usados pelo front (nunca decida pelo texto da `message`).
+        401 `UNAUTHENTICATED`; 404 `NOT_FOUND` (inclusive recurso de outro usuário);
+        422 `VALIDATION_ERROR`, `INVALID_CREDENTIALS` e os cinco de marcação
+        (`INVALID_DATE`, `DATE_IN_FUTURE`, `DATE_OUT_OF_RANGE`, `HABIT_ARCHIVED`, `DAY_NOT_EXPECTED`);
+        429 `TOO_MANY_REQUESTS`.
+      enum:
+        - UNAUTHENTICATED
+        - NOT_FOUND
+        - VALIDATION_ERROR
+        - INVALID_CREDENTIALS
+        - TOO_MANY_REQUESTS
+        - INVALID_DATE
+        - DATE_IN_FUTURE
+        - DATE_OUT_OF_RANGE
+        - HABIT_ARCHIVED
+        - DAY_NOT_EXPECTED
+
+    Error:
+      type: object
+      required: [message, code]
+      properties:
+        message: { type: string }
+        code: { $ref: '#/components/schemas/ErrorCode' }
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
+
+    Color:
+      type: string
+      enum: [coral, mostarda, oliva, turquesa, azul, lilas]
+
+    Icon:
+      type: string
+      enum: [agua, livro, corrida, meditacao, dormir, estudo, codigo, maca, musica, dinheiro, caminhada, coracao]
+
+    Weekdays:
+      type: array
+      minItems: 1
+      maxItems: 7
+      uniqueItems: true
+      items: { type: integer, minimum: 1, maximum: 7 }
+      example: [1, 3, 5]
+
+    RegisterRequest:
+      type: object
+      required: [name, email, password, password_confirmation, timezone]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 100 }
+        email: { type: string, format: email }
+        password: { type: string, format: password, minLength: 8 }
+        password_confirmation: { type: string, format: password }
+        timezone: { type: string, example: America/Sao_Paulo }
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, format: password }
+
+    AuthResponse:
+      type: object
+      required: [token, data]
+      properties:
+        token: { type: string }
+        data: { $ref: '#/components/schemas/User' }
+
+    User:
+      type: object
+      required: [id, name, email, timezone]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string, format: email }
+        timezone: { type: string }
+
+    HabitInput:
+      type: object
+      required: [name, color, icon, weekdays]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 60 }
+        color: { $ref: '#/components/schemas/Color' }
+        icon: { $ref: '#/components/schemas/Icon' }
+        weekdays: { $ref: '#/components/schemas/Weekdays' }
+
+    Habit:
+      allOf:
+        - $ref: '#/components/schemas/HabitInput'
+        - type: object
+          required: [id, archived_at, created_at]
+          properties:
+            id: { type: integer }
+            archived_at: { type: string, format: date-time, nullable: true }
+            created_at: { type: string, format: date-time }
+
+    LogResult:
+      type: object
+      required: [habit_id, date, done, current_streak]
+      properties:
+        habit_id: { type: integer }
+        date: { type: string, format: date }
+        done: { type: boolean }
+        current_streak: { type: integer, minimum: 0 }
+
+    TodayItem:
+      type: object
+      required: [habit, done, current_streak]
+      properties:
+        habit: { $ref: '#/components/schemas/Habit' }
+        done: { type: boolean }
+        current_streak: { type: integer, minimum: 0 }
+
+    TodayView:
+      type: object
+      required: [date, progress, items]
+      properties:
+        date: { type: string, format: date }
+        progress:
+          type: object
+          required: [done, total]
+          properties:
+            done: { type: integer }
+            total: { type: integer }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/TodayItem' }
+
+    WeekCell:
+      type: object
+      required: [date, state]
+      properties:
+        date: { type: string, format: date }
+        state:
+          type: string
+          enum: [done, pending, not_expected, locked, future]
+          description: |
+            `done` feito; `pending` esperado e não feito (editável);
+            `not_expected` fora da frequência; `locked` além da janela de 7 dias;
+            `future` ainda não chegou.
+
+    WeekView:
+      type: object
+      required: [start, end, is_current_week, rows]
+      properties:
+        start: { type: string, format: date, description: Segunda-feira }
+        end: { type: string, format: date, description: Domingo }
+        is_current_week: { type: boolean }
+        rows:
+          type: array
+          items:
+            type: object
+            required: [habit, cells]
+            properties:
+              habit: { $ref: '#/components/schemas/Habit' }
+              cells:
+                type: array
+                minItems: 7
+                maxItems: 7
+                items: { $ref: '#/components/schemas/WeekCell' }
+
+    HabitStats:
+      type: object
+      required: [habit_id, current_streak, longest_streak, completion_rate_30d, total_done]
+      properties:
+        habit_id: { type: integer }
+        current_streak: { type: integer }
+        longest_streak: { type: integer }
+        completion_rate_30d:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+          nullable: true
+          description: Nulo quando não houve dias esperados no período.
+        total_done: { type: integer }
+
+    Stats:
+      type: object
+      required: [total_done, best_weekday, habits]
+      properties:
+        total_done: { type: integer }
+        best_weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+          nullable: true
+        habits:
+          type: array
+          items: { $ref: '#/components/schemas/HabitStats' }

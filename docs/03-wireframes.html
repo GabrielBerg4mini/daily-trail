@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframes · TrilhaDiária</title>
+<style>
+  :root { --ink:#2b2a33; --muted:#6a6575; --line:#cfc6b4; --paper:#fbf6ec; --box:#fff; --alt:#efe7d6; --accent:#d9482b; --ok:#2f7d4f; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, sans-serif; color:var(--ink); background:#f1ece0; }
+  header.top { padding:24px 32px; background:var(--ink); color:#fff; }
+  header.top h1 { margin:0 0 4px; font-size:22px; }
+  header.top p { margin:0; color:#d6d0c2; max-width:80ch; }
+  main { padding:24px 32px 64px; max-width:1400px; margin:auto; }
+  h2 { margin:40px 0 4px; font-size:20px; }
+  h2 small { color:var(--muted); font-weight:400; font-size:14px; }
+  .desc { margin:0 0 16px; color:var(--muted); max-width:90ch; }
+  .row { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }
+  .note { max-width:300px; font-size:13px; background:#fff8d9; border:1px solid #e6d98a; border-radius:8px; padding:10px 12px; }
+  .note b { display:block; margin-bottom:4px; }
+  .note ul { margin:4px 0 0; padding-left:18px; }
+
+  /* quadros */
+  .phone { width:360px; height:680px; background:var(--paper); border:2px solid var(--ink); border-radius:28px; overflow:hidden; position:relative; display:flex; flex-direction:column; }
+  .desk { width:860px; height:560px; background:var(--paper); border:2px solid var(--ink); border-radius:12px; overflow:hidden; display:flex; }
+  .label { font-size:12px; color:var(--muted); margin:0 0 6px; text-transform:uppercase; letter-spacing:.06em; }
+  .screen { padding:16px; flex:1; overflow:hidden; display:flex; flex-direction:column; gap:12px; }
+
+  /* blocos genéricos */
+  .box { background:var(--box); border:1.5px solid var(--line); border-radius:14px; padding:12px; }
+  .ph { background:var(--alt); border-radius:6px; }
+  .line { height:10px; background:var(--alt); border-radius:5px; }
+  .line.w60 { width:60%; } .line.w40 { width:40%; } .line.w80 { width:80%; }
+  .title { font-weight:700; font-size:20px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .btn { display:flex; align-items:center; justify-content:center; height:44px; border-radius:12px; border:1.5px solid var(--ink); font-weight:700; background:#fff; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn.ghost { border-style:dashed; }
+  .field { height:44px; border:1.5px solid var(--line); border-radius:10px; background:#fff; padding:10px 12px; color:var(--muted); font-size:14px; }
+  .field.err { border-color:#b3261e; }
+  .err-t { color:#b3261e; font-size:12px; margin-top:4px; }
+  .lbl { font-size:13px; font-weight:700; margin-bottom:4px; display:block; }
+  .circle { width:28px; height:28px; border-radius:50%; border:2px solid var(--line); flex:none; background:#fff; }
+  .circle.on { background:var(--ok); border-color:var(--ok); position:relative; }
+  .circle.on::after { content:"✓"; color:#fff; position:absolute; inset:0; text-align:center; line-height:24px; font-size:15px; }
+  .habit { display:flex; align-items:center; gap:12px; }
+  .habit .ico { width:40px; height:40px; border-radius:12px; background:var(--alt); flex:none; text-align:center; line-height:40px; font-size:11px; color:var(--muted); }
+  .habit .txt { flex:1; }
+  .habit .txt b { display:block; }
+  .streak { font-size:12px; color:var(--muted); }
+  .ring { width:96px; height:96px; border-radius:50%; border:10px solid var(--alt); border-top-color:var(--accent); border-right-color:var(--accent); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:20px; flex:none; }
+
+  /* navegação */
+  .bnav { display:flex; border-top:1.5px solid var(--line); background:#fff; }
+  .bnav div { flex:1; text-align:center; padding:10px 0; font-size:12px; color:var(--muted); }
+  .bnav div.on { color:var(--accent); font-weight:700; }
+  .side { width:200px; border-right:1.5px solid var(--line); background:#fff; padding:16px; display:flex; flex-direction:column; gap:6px; flex:none; }
+  .side div { padding:10px 12px; border-radius:10px; font-size:14px; }
+  .side div.on { background:var(--alt); font-weight:700; }
+  .content { flex:1; padding:20px 24px; display:flex; flex-direction:column; gap:14px; overflow:hidden; }
+
+  /* grade semana */
+  .grid7 { display:grid; grid-template-columns:90px repeat(7, 1fr); gap:6px; align-items:center; font-size:12px; }
+  .grid7 .h { text-align:center; color:var(--muted); font-size:11px; }
+  .cell { height:30px; border-radius:8px; background:var(--alt); border:1.5px solid var(--line); }
+  .cell.done { background:var(--ok); border-color:var(--ok); }
+  .cell.na { background:transparent; border-style:dashed; opacity:.5; }
+  .cell.lock { background:repeating-linear-gradient(45deg,#e8e0cf,#e8e0cf 4px,#f3ecdd 4px,#f3ecdd 8px); }
+  .cell.today { outline:2px solid var(--accent); outline-offset:1px; }
+  .chip { display:inline-block; padding:6px 10px; border:1.5px solid var(--line); border-radius:999px; font-size:13px; background:#fff; margin:0 4px 4px 0; }
+  .chip.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .sw { width:34px; height:34px; border-radius:50%; display:inline-block; margin-right:6px; border:2px solid transparent; }
+  .sw.sel { border-color:var(--ink); outline:2px solid #fff; outline-offset:-5px; }
+  .kpis { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  .kpi b { display:block; font-size:28px; }
+  .hint { position:absolute; top:8px; right:8px; background:#fff8d9; border:1px solid #e6d98a; border-radius:6px; font-size:11px; padding:2px 6px; }
+  .toast { position:absolute; left:16px; right:16px; bottom:76px; background:var(--ink); color:#fff; padding:12px 14px; border-radius:12px; font-size:14px; }
+  .legend span { display:inline-flex; align-items:center; gap:6px; margin-right:14px; font-size:12px; }
+  .legend i { width:16px; height:16px; border-radius:4px; border:1.5px solid var(--line); display:inline-block; background:var(--alt); }
+  .legend i.d { background:var(--ok); border-color:var(--ok); }
+  .legend i.n { border-style:dashed; background:transparent; }
+  .legend i.l { background:repeating-linear-gradient(45deg,#e8e0cf,#e8e0cf 3px,#f3ecdd 3px,#f3ecdd 6px); }
+  @media (max-width: 900px) { .desk { width:100%; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Wireframes · TrilhaDiária</h1>
+  <p>Baixa fidelidade, para definir estrutura e comportamento. Cores, tipografia e acabamento seguem o <code>02-design-system.md</code>. As notas amarelas indicam regras, estados e acessibilidade de cada tela.</p>
+</header>
+
+<main>
+
+<!-- ===================== 1. LOGIN / CADASTRO ===================== -->
+<h2>1 · Login e Cadastro <small>/entrar · /cadastrar</small></h2>
+<p class="desc">Tela simples, uma coluna. No desktop, o formulário fica centralizado em um cartão de ~420 px. Alternar entre entrar e cadastrar por link.</p>
+<div class="row">
+  <div>
+    <p class="label">Login · mobile</p>
+    <div class="phone"><div class="screen" style="justify-content:center">
+      <div style="text-align:center"><div class="ph" style="width:56px;height:56px;border-radius:16px;margin:0 auto 8px"></div><div class="title">TrilhaDiária</div><div class="muted">Pequenos passos, todos os dias.</div></div>
+      <div><span class="lbl">E-mail</span><div class="field">voce@email.com</div></div>
+      <div><span class="lbl">Senha</span><div class="field" style="display:flex;justify-content:space-between">•••••••• <span>👁</span></div></div>
+      <div class="btn primary">Entrar</div>
+      <div class="muted" style="text-align:center">Não tem conta? <u>Cadastre-se</u></div>
+    </div></div>
+  </div>
+  <div>
+    <p class="label">Cadastro · mobile · com erros</p>
+    <div class="phone"><div class="screen">
+      <div class="title">Criar conta</div>
+      <div><span class="lbl">Nome</span><div class="field">Marina</div></div>
+      <div><span class="lbl">E-mail</span><div class="field err">marina@email.com</div><div class="err-t">Este e-mail já está em uso</div></div>
+      <div><span class="lbl">Senha</span><div class="field">••••••••</div><div class="muted">Mínimo de 8 caracteres</div></div>
+      <div><span class="lbl">Confirmar senha</span><div class="field err">•••••••</div><div class="err-t">As senhas não conferem</div></div>
+      <div class="btn primary" style="opacity:.5">Criar conta</div>
+      <div class="muted" style="text-align:center">Já tem conta? <u>Entrar</u></div>
+    </div></div>
+  </div>
+  <div class="note"><b>Regras e estados</b>
+    <ul>
+      <li>Erros de campo aparecem após <i>touched</i> ou ao enviar.</li>
+      <li>Erro 422 do servidor entra no campo correspondente.</li>
+      <li>Login com falha: mensagem genérica acima do botão.</li>
+      <li>429: botão desabilitado com contagem regressiva a partir do cabeçalho <code>Retry-After</code> (login 5/min por e-mail + IP; cadastro 5/min por IP).</li>
+      <li>Botão em loading ao enviar (evita duplo envio).</li>
+      <li>Mostrar/ocultar senha é um botão com <code>aria-label</code>.</li>
+      <li>Fuso horário detectado em segundo plano, sem campo visível.</li>
+    </ul></div>
+</div>
+
+<!-- ===================== 2. HOJE ===================== -->
+<h2>2 · Hoje <small>/hoje</small></h2>
+<p class="desc">Tela principal. Foco em marcar rápido com uma mão. Os hábitos feitos descem para o fim da lista com opacidade reduzida (opcional, decidir na revisão).</p>
+<div class="row">
+  <div>
+    <p class="label">Mobile · normal</p>
+    <div class="phone">
+      <div class="screen">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div><div class="muted">Quinta, 17 de dezembro</div><div class="title">Bom dia, Marina</div></div><div class="ph" style="width:36px;height:36px;border-radius:50%"></div></div>
+        <div class="box" style="display:flex;gap:16px;align-items:center"><div class="ring">3/5</div><div><b>Você está indo bem</b><div class="muted">Faltam 2 hábitos para fechar o dia.</div></div></div>
+        <div class="box habit"><div class="circle on"></div><div class="ico">ícone</div><div class="txt"><b>Beber água</b><span class="streak">🔥 12 dias</span></div></div>
+        <div class="box habit"><div class="circle on"></div><div class="ico">ícone</div><div class="txt"><b>Ler 20 minutos</b><span class="streak">🔥 4 dias</span></div></div>
+        <div class="box habit"><div class="circle"></div><div class="ico">ícone</div><div class="txt"><b>Estudar inglês</b><span class="streak">🔥 0 dias</span></div></div>
+        <div class="box habit"><div class="circle"></div><div class="ico">ícone</div><div class="txt"><b>Caminhar</b><span class="streak">🔥 9 dias</span></div></div>
+        <div class="box habit"><div class="circle on"></div><div class="ico">ícone</div><div class="txt"><b>Meditar</b><span class="streak">🔥 2 dias</span></div></div>
+      </div>
+      <div class="bnav"><div class="on">Hoje</div><div>Semana</div><div>Hábitos</div><div>Estatísticas</div></div>
+    </div>
+  </div>
+  <div>
+    <p class="label">Mobile · vazio e erro ao marcar</p>
+    <div class="phone">
+      <div class="screen">
+        <div class="title">Hoje</div>
+        <div class="box" style="text-align:center;padding:28px 16px">
+          <div class="ph" style="width:80px;height:80px;border-radius:50%;margin:0 auto 12px"></div>
+          <b>Nenhum hábito por aqui</b>
+          <div class="muted" style="margin:4px 0 14px">Crie seu primeiro hábito e comece a sua trilha.</div>
+          <div class="btn primary">Criar hábito</div>
+        </div>
+        <div class="muted">Variação: se há hábitos, mas nenhum esperado hoje → "Hoje é dia de descanso".</div>
+      </div>
+      <div class="toast">Não foi possível salvar. Tente novamente.</div>
+      <div class="bnav"><div class="on">Hoje</div><div>Semana</div><div>Hábitos</div><div>Estatísticas</div></div>
+    </div>
+  </div>
+  <div class="note"><b>Comportamento</b>
+    <ul>
+      <li>Toque no card inteiro alterna feito/pendente (alvo mínimo 44 px).</li>
+      <li><b>Otimista:</b> muda na hora; em falha, reverte e mostra toast.</li>
+      <li>Anel e "X de Y" são derivados (selector), não calculados no componente.</li>
+      <li>Loading: 4 skeletons de card + anel cinza.</li>
+      <li>Erro de carregamento: card com "Tentar de novo".</li>
+      <li><code>aria-live="polite"</code> no texto do progresso.</li>
+      <li>Card é <code>role="checkbox"</code> com <code>aria-checked</code>.</li>
+      <li>Streak mostra a sequência atual (vem da API).</li>
+    </ul></div>
+</div>
+<p class="label" style="margin-top:20px">Desktop · ≥1100 px</p>
+<div class="desk">
+  <div class="side"><div class="title" style="font-size:16px;margin-bottom:10px">TrilhaDiária</div><div class="on">Hoje</div><div>Semana</div><div>Hábitos</div><div>Estatísticas</div><div style="margin-top:auto">🌓 Tema</div><div>Sair</div></div>
+  <div class="content">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div><div class="muted">Quinta, 17 de dezembro</div><div class="title">Bom dia, Marina</div></div><div class="btn primary" style="padding:0 18px">+ Novo hábito</div></div>
+    <div style="display:grid;grid-template-columns:260px 1fr;gap:16px">
+      <div class="box" style="text-align:center"><div class="ring" style="margin:0 auto 10px">3/5</div><b>Você está indo bem</b><div class="muted">Faltam 2 hábitos</div></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="box habit"><div class="circle on"></div><div class="ico">ícone</div><div class="txt"><b>Beber água</b><span class="streak">🔥 12 dias</span></div></div>
+        <div class="box habit"><div class="circle"></div><div class="ico">ícone</div><div class="txt"><b>Estudar inglês</b><span class="streak">🔥 0 dias</span></div></div>
+        <div class="box habit"><div class="circle"></div><div class="ico">ícone</div><div class="txt"><b>Caminhar</b><span class="streak">🔥 9 dias</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 3. SEMANA ===================== -->
+<h2>3 · Semana <small>/semana?inicio=2026-12-14</small></h2>
+<p class="desc">Grade segunda a domingo. Cada linha é um hábito; cada célula é um dia. Em mobile a grade cabe com rótulos curtos (S T Q Q S S D) e o nome do hábito acima das células.</p>
+<div class="row">
+  <div>
+    <p class="label">Mobile</p>
+    <div class="phone">
+      <div class="screen">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div class="btn" style="width:44px">‹</div><div style="text-align:center"><b>14 – 20 dez</b><div class="muted">Semana atual</div></div><div class="btn" style="width:44px;opacity:.4">›</div></div>
+        <div class="box">
+          <b>Beber água</b>
+          <div class="grid7" style="grid-template-columns:repeat(7,1fr);margin-top:8px">
+            <div class="h">S</div><div class="h">T</div><div class="h">Q</div><div class="h">Q</div><div class="h">S</div><div class="h">S</div><div class="h">D</div>
+            <div class="cell done"></div><div class="cell done"></div><div class="cell done"></div><div class="cell done today"></div><div class="cell lock" style="opacity:.0"></div><div class="cell" style="opacity:.0"></div><div class="cell" style="opacity:.0"></div>
+          </div>
+        </div>
+        <div class="box">
+          <b>Academia <span class="muted">(seg · qua · sex)</span></b>
+          <div class="grid7" style="grid-template-columns:repeat(7,1fr);margin-top:8px">
+            <div class="cell done"></div><div class="cell na"></div><div class="cell"></div><div class="cell na today"></div><div class="cell" style="opacity:0"></div><div class="cell" style="opacity:0"></div><div class="cell" style="opacity:0"></div>
+          </div>
+        </div>
+        <div class="legend"><span><i class="d"></i>feito</span><span><i></i>pendente</span><span><i class="n"></i>não esperado</span><span><i class="l"></i>bloqueado</span></div>
+      </div>
+      <div class="bnav"><div>Hoje</div><div class="on">Semana</div><div>Hábitos</div><div>Estatísticas</div></div>
+    </div>
+  </div>
+  <div style="flex:1;min-width:420px">
+    <p class="label">Desktop (conteúdo)</p>
+    <div class="box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div class="btn" style="width:44px">‹</div><div style="text-align:center"><b>14 – 20 dez</b></div><div class="btn" style="width:44px;opacity:.4">›</div></div>
+      <div class="grid7">
+        <div></div><div class="h">SEG 14</div><div class="h">TER 15</div><div class="h">QUA 16</div><div class="h"><b>QUI 17</b></div><div class="h">SEX 18</div><div class="h">SÁB 19</div><div class="h">DOM 20</div>
+        <div>Beber água</div><div class="cell done"></div><div class="cell done"></div><div class="cell done"></div><div class="cell today"></div><div class="cell" style="opacity:.35"></div><div class="cell" style="opacity:.35"></div><div class="cell" style="opacity:.35"></div>
+        <div>Academia</div><div class="cell done"></div><div class="cell na"></div><div class="cell"></div><div class="cell na today"></div><div class="cell" style="opacity:.35"></div><div class="cell na"></div><div class="cell na"></div>
+        <div>Ler</div><div class="cell done"></div><div class="cell"></div><div class="cell done"></div><div class="cell today"></div><div class="cell" style="opacity:.35"></div><div class="cell" style="opacity:.35"></div><div class="cell" style="opacity:.35"></div>
+      </div>
+      <div class="legend" style="margin-top:14px"><span><i class="d"></i>feito</span><span><i></i>pendente</span><span><i class="n"></i>não esperado</span><span><i class="l"></i>bloqueado (&gt;7 dias)</span></div>
+    </div>
+  </div>
+  <div class="note"><b>Regras</b>
+    <ul>
+      <li>Setas mudam a query param <code>inicio</code>; seta "›" desabilitada na semana atual.</li>
+      <li>Célula clicável só se estado = feito ou pendente (dentro da janela de 7 dias).</li>
+      <li>Não esperado / bloqueado / futuro: <code>aria-disabled="true"</code>.</li>
+      <li>Cada célula tem <code>aria-label</code>: "Beber água, quarta 16, feito".</li>
+      <li>Navegação por teclado: setas movem entre células, Espaço alterna.</li>
+      <li>Coluna de hoje destacada com contorno.</li>
+      <li>Loading: grade de células cinza.</li>
+    </ul></div>
+</div>
+
+<!-- ===================== 4. HÁBITOS ===================== -->
+<h2>4 · Lista de hábitos <small>/habitos</small></h2>
+<div class="row">
+  <div>
+    <p class="label">Mobile</p>
+    <div class="phone">
+      <div class="screen">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div class="title">Hábitos</div><div class="btn primary" style="width:44px">+</div></div>
+        <div class="box habit"><div class="ico">ícone</div><div class="txt"><b>Beber água</b><span class="streak">Todos os dias</span></div><span>⋯</span></div>
+        <div class="box habit"><div class="ico">ícone</div><div class="txt"><b>Academia</b><span class="streak">Seg · Qua · Sex</span></div><span>⋯</span></div>
+        <div class="box habit"><div class="ico">ícone</div><div class="txt"><b>Ler 20 minutos</b><span class="streak">Todos os dias</span></div><span>⋯</span></div>
+        <div class="muted" style="margin-top:8px"><b>▸ Arquivados (2)</b></div>
+        <div class="box habit" style="opacity:.6"><div class="ico">ícone</div><div class="txt"><b>Jogar xadrez</b><span class="streak">Arquivado</span></div><span>⋯</span></div>
+      </div>
+      <div class="bnav"><div>Hoje</div><div>Semana</div><div class="on">Hábitos</div><div>Estatísticas</div></div>
+    </div>
+  </div>
+  <div>
+    <p class="label">Menu "⋯" e confirmação de exclusão</p>
+    <div class="phone">
+      <div class="screen" style="background:rgba(0,0,0,.25);justify-content:flex-end">
+        <div class="box" style="display:flex;flex-direction:column;gap:6px">
+          <div class="btn">Editar</div><div class="btn">Arquivar</div><div class="btn" style="color:#b3261e;border-color:#b3261e">Excluir</div><div class="btn ghost">Cancelar</div>
+        </div>
+        <div class="box" style="margin-top:6px"><b>Excluir "Beber água"?</b><div class="muted" style="margin:4px 0 10px">Todos os registros serão apagados. Essa ação não pode ser desfeita. Considere arquivar.</div><div style="display:flex;gap:8px"><div class="btn" style="flex:1">Cancelar</div><div class="btn" style="flex:1;background:#b3261e;color:#fff;border-color:#b3261e">Excluir</div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="note"><b>Regras</b>
+    <ul>
+      <li>Seções: Ativos e "Arquivados" (recolhida por padrão).</li>
+      <li>Excluir exige diálogo com foco preso; <code>Esc</code> fecha; foco inicial em "Cancelar".</li>
+      <li>Arquivar mostra toast com <b>Desfazer</b> (chama unarchive).</li>
+      <li>Vazio: mesma ilustração do "Hoje", com ação "Criar hábito".</li>
+    </ul></div>
+</div>
+
+<!-- ===================== 5. FORMULÁRIO ===================== -->
+<h2>5 · Novo / editar hábito <small>/habitos/novo · /habitos/:id/editar</small></h2>
+<div class="row">
+  <div>
+    <p class="label">Mobile · criar</p>
+    <div class="phone">
+      <div class="screen">
+        <div style="display:flex;align-items:center;gap:8px"><div class="btn" style="width:44px">✕</div><div class="title">Novo hábito</div></div>
+        <div><span class="lbl">Nome</span><div class="field">Estudar inglês</div><div class="muted" style="text-align:right">14/60</div></div>
+        <div><span class="lbl">Cor</span><span class="sw" style="background:#E2553F"></span><span class="sw sel" style="background:#B9791A"></span><span class="sw" style="background:#4F7A2C"></span><span class="sw" style="background:#1F7F78"></span><span class="sw" style="background:#3659C9"></span><span class="sw" style="background:#7440B8"></span></div>
+        <div><span class="lbl">Ícone</span>
+          <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px"><div class="ph" style="height:40px"></div><div class="ph" style="height:40px;outline:2px solid var(--ink)"></div><div class="ph" style="height:40px"></div><div class="ph" style="height:40px"></div><div class="ph" style="height:40px"></div><div class="ph" style="height:40px"></div><div class="ph" style="height:40px"></div><div class="ph" style="height:40px"></div><div class="ph" style="height:40px"></div><div class="ph" style="height:40px"></div><div class="ph" style="height:40px"></div><div class="ph" style="height:40px"></div></div></div>
+        <div><span class="lbl">Frequência</span>
+          <div style="display:flex;gap:6px;margin-bottom:8px"><span class="chip">Todos os dias</span><span class="chip on">Dias específicos</span></div>
+          <div style="display:flex;gap:4px"><span class="chip on">S</span><span class="chip">T</span><span class="chip on">Q</span><span class="chip">Q</span><span class="chip on">S</span><span class="chip">S</span><span class="chip">D</span></div></div>
+        <div style="margin-top:auto" class="btn primary">Salvar hábito</div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <p class="label">Mobile · validação</p>
+    <div class="phone">
+      <div class="screen">
+        <div style="display:flex;align-items:center;gap:8px"><div class="btn" style="width:44px">✕</div><div class="title">Novo hábito</div></div>
+        <div><span class="lbl">Nome</span><div class="field err">E</div><div class="err-t">Use entre 2 e 60 caracteres</div></div>
+        <div><span class="lbl">Frequência</span>
+          <div style="display:flex;gap:6px;margin-bottom:8px"><span class="chip">Todos os dias</span><span class="chip on">Dias específicos</span></div>
+          <div style="display:flex;gap:4px"><span class="chip">S</span><span class="chip">T</span><span class="chip">Q</span><span class="chip">Q</span><span class="chip">S</span><span class="chip">S</span><span class="chip">D</span></div>
+          <div class="err-t">Escolha pelo menos um dia</div></div>
+        <div class="btn primary" style="margin-top:auto;opacity:.5">Salvar hábito</div>
+      </div>
+    </div>
+  </div>
+  <div class="note"><b>Regras</b>
+    <ul>
+      <li>Cor/ícone/dias são componentes <code>ControlValueAccessor</code> (radiogroup / checkbox group).</li>
+      <li>Um <i>preview</i> do card muda ao vivo com nome/cor/ícone (opcional).</li>
+      <li>Descartar alterações com dados sujos pede confirmação.</li>
+      <li>Em edição, formulário vem preenchido; skeleton enquanto carrega.</li>
+      <li>"Todos os dias" seleciona os 7; trocar para "específicos" mantém a seleção.</li>
+      <li>Sucesso: volta para a origem e mostra toast "Hábito criado".</li>
+    </ul></div>
+</div>
+
+<!-- ===================== 6. ESTATÍSTICAS ===================== -->
+<h2>6 · Estatísticas <small>/estatisticas</small></h2>
+<div class="row">
+  <div>
+    <p class="label">Mobile</p>
+    <div class="phone">
+      <div class="screen">
+        <div class="title">Estatísticas</div>
+        <div class="kpis">
+          <div class="box kpi"><span class="muted">Total de marcações</span><b>248</b></div>
+          <div class="box kpi"><span class="muted">Melhor dia</span><b>Terça</b></div>
+        </div>
+        <b>Por hábito</b>
+        <div class="box"><div class="habit"><div class="ico">ícone</div><div class="txt"><b>Beber água</b></div></div>
+          <div class="kpis" style="margin-top:10px;grid-template-columns:repeat(3,1fr)">
+            <div><span class="muted">Atual</span><b style="display:block;font-size:20px">12</b></div>
+            <div><span class="muted">Maior</span><b style="display:block;font-size:20px">31</b></div>
+            <div><span class="muted">30 dias</span><b style="display:block;font-size:20px">87%</b></div>
+          </div></div>
+        <div class="box"><div class="habit"><div class="ico">ícone</div><div class="txt"><b>Estudar inglês</b></div></div>
+          <div class="kpis" style="margin-top:10px;grid-template-columns:repeat(3,1fr)">
+            <div><span class="muted">Atual</span><b style="display:block;font-size:20px">0</b></div>
+            <div><span class="muted">Maior</span><b style="display:block;font-size:20px">5</b></div>
+            <div><span class="muted">30 dias</span><b style="display:block;font-size:20px">—</b></div>
+          </div></div>
+      </div>
+      <div class="bnav"><div>Hoje</div><div>Semana</div><div>Hábitos</div><div class="on">Estatísticas</div></div>
+    </div>
+  </div>
+  <div class="note"><b>Regras</b>
+    <ul>
+      <li>Taxa de 30 dias nula (sem dias esperados) exibe "—" e tooltip explicando.</li>
+      <li>Hábitos arquivados aparecem ao final, com selo "Arquivado".</li>
+      <li>Bônus: mini gráfico de barras por dia da semana (acessível, com tabela alternativa para leitor de tela).</li>
+      <li>Valores vêm prontos da API; o front não recalcula sequência.</li>
+    </ul></div>
+</div>
+
+<!-- ===================== 7. TEMA ===================== -->
+<h2>7 · Tema claro/escuro e navegação</h2>
+<p class="desc">O alternador de tema fica no menu lateral (desktop) e no cabeçalho do "Hoje" ou em uma tela de ajustes (mobile). Primeira visita segue <code>prefers-color-scheme</code>; a escolha manual é persistida e prevalece. As cores dos dois temas estão em <code>02-design-system.md</code>.</p>
+
+<h2>Mapa de navegação</h2>
+<div class="box" style="max-width:900px;font-family:ui-monospace,monospace;font-size:13px;white-space:pre">
+/entrar ⇄ /cadastrar            (guest)
+        │ login ok
+        ▼
+/hoje ⇄ /semana ⇄ /habitos ⇄ /estatisticas      (auth, navegação principal)
+                   │
+                   ├── /habitos/novo
+                   └── /habitos/:id/editar
+</div>
+
+<div class="note" style="max-width:900px"><b>Estados globais (sem tela própria)</b>
+  <ul>
+    <li><code>**</code> Página não encontrada: texto simples e link "Ir para Hoje".</li>
+    <li>Sessão expirada (401, token de 7 dias): volta para <code>/entrar</code> com o aviso "Sua sessão expirou"; se havia uma marcação otimista, ela é revertida com toast.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>
