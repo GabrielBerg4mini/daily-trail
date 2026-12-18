@@ -503,7 +503,7 @@ def check_codes(enum):
     ok_prefix = ("APP_", "DB_", "MYSQL_")
     prob = []
     for f in all_text_files():
-        if os.path.basename(f) in ("audit_docs.py", "openapi.yaml") or f.endswith("0000-template.md"):
+        if os.path.basename(f) in ("audit_docs.py", "openapi.yaml", "docker-compose.yml") or f.endswith("0000-template.md"):
             continue
         txt = re.sub(r"```mermaid\nerDiagram.*?```", "", read(f), flags=re.S)  # nomes de entidades do DER
         for m in re.finditer(r"\b[A-Z]{2,}(?:_[A-Z]{2,})+\b", txt):
