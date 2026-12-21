@@ -29,7 +29,21 @@ cp .env.example .env        # depois troque as senhas
 docker compose up -d db     # sobe o banco (cria também o banco de testes)
 ```
 
-O Laravel (`backend/`) e o Angular (`frontend/`) são gerados dentro dos containers; as versões finais deles entram aqui quando forem criados (T-003 e T-004).
+### Back-end (`backend/`)
+
+Gerado dentro do container `app` (T-003, em andamento). Versões (travadas em `composer.lock`): Laravel 13.48.0, Sanctum (token com expiração de 7 dias), Pest 4.7.8 sobre PHPUnit 12.5.33. Os testes rodam em um MySQL real, no banco `trilha_test`.
+
+```bash
+docker compose up -d app web                      # API em http://localhost:8000/api/up
+docker compose run --rm app composer <comando>    # Composer dentro do container
+docker compose run --rm app php artisan <comando> # artisan dentro do container
+docker compose run --rm app vendor/bin/pest       # testes
+docker compose run --rm app php -d pcov.enabled=1 vendor/bin/pest --coverage   # cobertura
+```
+
+`tests/TestCase.php` aborta qualquer teste cujo banco não termine em `_test`, porque o `RefreshDatabase` apaga todas as tabelas.
+
+O front-end (`frontend/`) será gerado no T-004.
 
 ## Convenções comuns
 
