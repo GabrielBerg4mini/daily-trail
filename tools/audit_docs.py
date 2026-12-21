@@ -40,7 +40,9 @@ def all_text_files():
     """Todos os .md, .html, .py e .yaml do projeto (PNG/SVG ficam de fora)."""
     out = []
     for base, dirs, files in os.walk(ROOT):
-        dirs[:] = [d for d in dirs if d not in (".git", "node_modules", "__pycache__")]
+        dirs[:] = [d for d in dirs if d not in (".git", "node_modules", "__pycache__", "vendor")]
+        if base == ROOT:
+            dirs[:] = [d for d in dirs if d not in ("backend", "frontend")]  # código; a auditoria é só dos docs
         for fn in files:
             if fn.endswith((".md", ".html", ".py", ".yaml", ".yml")):
                 out.append(os.path.join(base, fn))
