@@ -36,13 +36,13 @@ Detalhe e DER em [02-data-model](diagrams/02-data-model.md) e doc 05 seção 2.
 - Evolução prevista: `habit_schedules` com vigência (T-064, D-01).
 
 ## 5. Contrato da API
-Fonte da verdade: [openapi.yaml](../api/openapi.yaml), 15 operações em 4 tags (Auth, Hábitos, Marcações, Visões).
+Fonte da verdade: [openapi.yaml](../api/openapi.yaml), 15 operações em 4 tags (Auth, Habits, Logs, Views).
 | Grupo | Endpoints |
 |---|---|
 | Auth | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` |
-| Hábitos | `GET/POST /habits`, `PUT/DELETE /habits/{habitId}`, `PATCH /habits/{habitId}/archive`, `PATCH /habits/{habitId}/unarchive` |
-| Marcações | `PUT` e `DELETE /habits/{habitId}/logs/{date}` (idempotentes) |
-| Visões | `GET /today?date=`, `GET /week?start=`, `GET /stats` |
+| Habits | `GET/POST /habits`, `PUT/DELETE /habits/{habitId}`, `PATCH /habits/{habitId}/archive`, `PATCH /habits/{habitId}/unarchive` |
+| Logs | `PUT` e `DELETE /habits/{habitId}/logs/{date}` (idempotentes) |
+| Views | `GET /today?date=`, `GET /week?start=`, `GET /stats` |
 Convenções: Bearer (Sanctum, token de 7 dias); datas `YYYY-MM-DD` no fuso do usuário; dias ISO 1..7; erro no schema `Error` `{message, code, errors?}` e o front decide pelo `code` (RNF-05).
 Códigos relevantes: 401 `UNAUTHENTICATED`; 404 `NOT_FOUND` (inclusive recurso de outro usuário, RN-06); 422 `VALIDATION_ERROR`, `INVALID_CREDENTIALS`, `DATE_OUT_OF_RANGE`, `DATE_IN_FUTURE`, `HABIT_ARCHIVED`, `DAY_NOT_EXPECTED`, `INVALID_DATE`; 429 `TOO_MANY_REQUESTS` com `Retry-After`. Todos os códigos estão no enum `ErrorCode` do OpenAPI (C-14, ADR-0003). Limites de taxa (C-04, ADR-0002): login 5/min por e-mail + IP, cadastro 5/min por IP, demais rotas 60/min por usuário; 429 documentado em todas as operações. Não há paginação de `/habits` na v1 (ADR-0011).
 
@@ -124,6 +124,7 @@ ADRs em [adr/](adr/) (template em [0000-template.md](adr/0000-template.md)). Tod
 | D-01 decidida para a v1 (reavalia o passado); T-064 opcional | versionar já na v1 | proposta | [0010](adr/0010-d-01-decided-for-v1.md) |
 | Escopo fechado da v1 (sem recuperação de senha, paginação, exclusão de conta, troca de fuso) | incluir na v1 | proposta | [0011](adr/0011-closed-scope-for-v1.md) |
 | M4 medida no servidor, a partir dos logs | endpoint de telemetria do front | proposta | [0012](adr/0012-m4-measured-on-the-server.md) |
+| Inglês como idioma do código, contrato e interface | mistura português/inglês | aceita | [0013](adr/0013-english-as-the-project-language.md) |
 | Testes no MySQL e não SQLite | SQLite em memória | adotado (doc 05 seção 6) | convenção C-02 e doc 05 |
 | Estado | NgRx x SignalStore | NgRx na v1; T-065 compara | doc 04 seção 1 |
 Alternativa descartada: calcular streak no front (risco de divergência; diagrama 01, pergunta 1).
@@ -146,7 +147,7 @@ Decisões D-xx:
 Lacunas que existiam e como foram fechadas (as "Perguntas para você validar" dos diagramas continuam como exercício de estudo, mas todas já têm resposta registrada):
 - Wireframes x fluxos (diagrama 05, pergunta 1): os fluxos usam as 7 telas dos wireframes; os estados extras (página não encontrada e sessão expirada) foram acrescentados às notas dos wireframes (ADR-0008).
 - `date` enviada quando o fuso do dispositivo difere do perfil: vale o fuso do perfil (ADR-0007).
-- Sessão expirada no meio de uma marcação otimista: reverte, toast e volta para `/entrar` (ADR-0008).
+- Sessão expirada no meio de uma marcação otimista: reverte, toast e volta para `/login` (ADR-0008).
 - Mudança de fuso do usuário e histórico: sem troca de fuso na v1; datas gravadas nunca mudam (ADR-0007; doc 01 caso 6).
 - Excluir apaga logs: sim, é o RF-09, com confirmação (T-035); arquivar é o caminho padrão (ADR-0011).
 - Paginação de `/habits`: não há na v1; retenção dos eventos: 14 dias (C-06, ADR-0011).

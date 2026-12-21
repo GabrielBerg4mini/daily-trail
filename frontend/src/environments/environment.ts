@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  // Em produção real a API ficará atrás de um proxy reverso (HTTPS fora da v1, C-08).
+  // In real production the API will sit behind a reverse proxy (HTTPS is out of scope for v1, C-08).
   apiUrl: 'http://localhost:8000/api',
 };

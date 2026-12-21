@@ -15,14 +15,16 @@ const COLOR_TOKENS = [
   'focus',
 ];
 
-const HABIT_NAMES = ['coral', 'mostarda', 'oliva', 'turquesa', 'azul', 'lilas'];
+const HABIT_NAMES = ['coral', 'mustard', 'olive', 'teal', 'blue', 'lilac'];
 
 @Component({
   selector: 'app-tokens-preview',
   template: `
     <section class="tokens">
-      <h1 class="tokens__title">Tokens de cor</h1>
-      <p class="tokens__lead">Troque o tema na barra do Storybook: todas as cores mudam juntas.</p>
+      <h1 class="tokens__title">Color tokens</h1>
+      <p class="tokens__lead">
+        Switch the theme in the Storybook toolbar: all colors change together.
+      </p>
       <ul class="tokens__grid">
         @for (token of colors; track token) {
           <li class="tokens__item">
@@ -31,7 +33,7 @@ const HABIT_NAMES = ['coral', 'mostarda', 'oliva', 'turquesa', 'azul', 'lilas'];
           </li>
         }
       </ul>
-      <h2 class="tokens__subtitle">Paleta de hábitos</h2>
+      <h2 class="tokens__subtitle">Habit palette</h2>
       <ul class="tokens__grid">
         @for (name of habits; track name) {
           <li class="tokens__item">
@@ -101,9 +103,9 @@ class TokensPreviewComponent {
 }
 
 const meta: Meta<TokensPreviewComponent> = {
-  title: 'Fundamentos/Tokens',
+  title: 'Foundations/Tokens',
   component: TokensPreviewComponent,
 };
 export default meta;
 
-export const Cores: StoryObj<TokensPreviewComponent> = {};
+export const Colors: StoryObj<TokensPreviewComponent> = {};

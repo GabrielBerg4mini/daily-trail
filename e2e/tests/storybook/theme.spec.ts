@@ -3,39 +3,39 @@ import { expect, test } from '@playwright/test';
 
 import { STORYBOOK_URL } from '../../support/urls';
 
-const STORY = 'fundamentos-tokens--cores';
+const STORY = 'foundations-tokens--colors';
 
-// Critério de aceite do T-005: "Toggle de tema funciona nas stories".
-test('o toggle da barra do Storybook troca o tema da story', async ({ page }) => {
+// T-005 acceptance criterion: "Theme toggle works in the stories".
+test('the Storybook toolbar toggle switches the story theme', async ({ page }) => {
   await page.goto(`${STORYBOOK_URL}/?path=/story/${STORY}`);
   const preview = page.frameLocator('#storybook-preview-iframe');
   const swatch = preview.locator('.tokens');
   await expect(swatch).toBeVisible();
 
-  // Tema claro (padrão): fundo creme.
+  // Light theme (default): cream background.
   await expect(preview.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(swatch).toHaveCSS('background-color', 'rgb(251, 246, 236)');
 
-  // O botão "Theme" alterna entre os dois temas a cada clique.
-  const alternarTema = page.getByRole('button', { name: 'Theme' });
-  await alternarTema.click();
+  // The "Theme" button switches between the two themes on each click.
+  const toggleTheme = page.getByRole('button', { name: 'Theme' });
+  await toggleTheme.click();
 
-  // Tema escuro: o atributo muda e as cores vêm dos tokens escuros.
+  // Dark theme: the attribute changes and the colors come from the dark tokens.
   await expect(preview.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(swatch).toHaveCSS('background-color', 'rgb(22, 21, 26)');
 
-  // E de volta ao claro.
-  await alternarTema.click();
+  // And back to light.
+  await toggleTheme.click();
   await expect(preview.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(swatch).toHaveCSS('background-color', 'rgb(251, 246, 236)');
 });
 
-test('as fontes vêm do próprio projeto, sem CDN', async ({ page }) => {
-  const externos: string[] = [];
+test('fonts come from the project itself, with no CDN', async ({ page }) => {
+  const external: string[] = [];
   page.on('request', (request) => {
     const url = new URL(request.url());
     if (!['localhost', '127.0.0.1'].includes(url.hostname) && url.protocol.startsWith('http')) {
-      externos.push(request.url());
+      external.push(request.url());
     }
   });
 
@@ -43,24 +43,24 @@ test('as fontes vêm do próprio projeto, sem CDN', async ({ page }) => {
   await expect(page.locator('.tokens')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 
-  const fontes = await page.evaluate(() =>
+  const fonts = await page.evaluate(() =>
     [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replaceAll('"', '')),
   );
-  expect(fontes).toEqual(expect.arrayContaining(['Fraunces', 'Nunito']));
-  expect(externos).toEqual([]);
+  expect(fonts).toEqual(expect.arrayContaining(['Fraunces', 'Nunito']));
+  expect(external).toEqual([]);
 });
 
-for (const tema of ['light', 'dark']) {
-  test(`a story de tokens não tem violações WCAG 2.1 A/AA no tema ${tema}`, async ({ page }) => {
-    await page.goto(`${STORYBOOK_URL}/iframe.html?id=${STORY}&viewMode=story&globals=theme:${tema === 'light' ? 'claro' : 'escuro'}`);
+for (const theme of ['light', 'dark']) {
+  test(`the tokens story has no WCAG 2.1 A/AA violations in the ${theme} theme`, async ({ page }) => {
+    await page.goto(`${STORYBOOK_URL}/iframe.html?id=${STORY}&viewMode=story&globals=theme:${theme}`);
     await expect(page.locator('.tokens')).toBeVisible();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', tema);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
-    const resultado = await new AxeBuilder({ page })
+    const result = await new AxeBuilder({ page })
       .include('.tokens')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
       .analyze();
 
-    expect(resultado.violations).toEqual([]);
+    expect(result.violations).toEqual([]);
   });
 }

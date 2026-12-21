@@ -54,12 +54,12 @@ Dentro de cada feature: `data-access/` (serviços HTTP tipados), `store/` (actio
 
 | Rota | Guard | Página |
 |---|---|---|
-| `/entrar` | guest | Login |
+| `/login` | guest | Login |
 | `/cadastrar` | guest | Cadastro |
-| `/` → `/hoje` | auth | redireciona |
-| `/hoje` | auth | Hoje |
-| `/semana` | auth | Semana (`?inicio=YYYY-MM-DD`) |
-| `/habitos` | auth | Lista (ativos/arquivados) |
+| `/` → `/today` | auth | redireciona |
+| `/today` | auth | Hoje |
+| `/week` | auth | Semana (`?start=YYYY-MM-DD`) |
+| `/habits` | auth | Lista (ativos/arquivados) |
 | `/habitos/novo`, `/habitos/:id/editar` | auth | Formulário |
 | `/estatisticas` | auth | Estatísticas |
 | `**` | — | Não encontrada |
@@ -69,7 +69,7 @@ Query param da semana mantém a navegação reproduzível (recarregar mantém a 
 ## 4. HTTP
 
 - `authInterceptor` (funcional, `HttpInterceptorFn`): anexa `Authorization: Bearer`.
-- `errorInterceptor`: em 401 (token ausente, revogado ou expirado após 7 dias) limpa a sessão e redireciona para `/entrar`; em 422 repassa os erros de campo; em 429 mostra toast com a espera indicada por `Retry-After`; em 5xx dispara toast.
+- `errorInterceptor`: em 401 (token ausente, revogado ou expirado após 7 dias) limpa a sessão e redireciona para `/login`; em 422 repassa os erros de campo; em 429 mostra toast com a espera indicada por `Retry-After`; em 5xx dispara toast.
 - Tipos TypeScript dos DTOs **derivados do OpenAPI** (gere com `openapi-typescript` e revise). Não escreva tipos de API "de cabeça".
 - URL base por `InjectionToken` e `environment`.
 - Decisões de UI por `code` do enum `ErrorCode` do OpenAPI, nunca pela `message`.
@@ -91,7 +91,7 @@ Decisões tomadas (registradas em ADR; reveja se discordar):
 - **Token em `localStorage`** (C-03, ADR-0001): sobrevive ao recarregar. Risco: qualquer XSS lê o token. Mitigações obrigatórias: proibido `innerHTML` com dado do usuário e `bypassSecurityTrust*` (regra de lint, T-004), CSP básico no nginx (T-002) e token com expiração de 7 dias. Alternativa (cookie com Sanctum SPA) é bônus P2.
 - **Depois de marcar, usar a resposta do `PUT`/`DELETE`** (`done` e `current_streak`) e **não** recarregar `GET /today` (ADR-0004). Se a resposta divergir do estado otimista, vale a resposta do servidor.
 - **Ordem das chamadas** (ADR-0005): o effect agrupa por `habitId + date` (`groupBy`) e processa cada grupo com `concatMap`; assim as chamadas da mesma célula saem em ordem e a última intenção da pessoa é a que fica no servidor.
-- **Erro na marcação** (ADR-0008): qualquer falha (422, 401, 429, 5xx, rede) dispara `toggleReverted` e o toast; no 401 o `errorInterceptor` também limpa a sessão e leva a `/entrar`.
+- **Erro na marcação** (ADR-0008): qualquer falha (422, 401, 429, 5xx, rede) dispara `toggleReverted` e o toast; no 401 o `errorInterceptor` também limpa a sessão e leva a `/login`.
 
 ## 6. Formulários
 

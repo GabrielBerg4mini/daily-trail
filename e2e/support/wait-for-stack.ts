@@ -12,8 +12,8 @@ async function isUp(url: string): Promise<boolean> {
 }
 
 /**
- * Roda uma vez antes de todos os testes: espera o front, a API e o Storybook responderem.
- * Sem isto, o primeiro teste falharia só porque o `ng serve` ainda estava compilando.
+ * Runs once before all tests: waits for the front end, the API and Storybook to respond.
+ * Without this, the first test would fail just because `ng serve` was still compiling.
  */
 export default async function waitForStack(): Promise<void> {
   const targets = [
@@ -34,6 +34,6 @@ export default async function waitForStack(): Promise<void> {
 
   if (pending.length > 0) {
     const list = pending.map((target) => `${target.name} (${target.url})`).join(', ');
-    throw new Error(`O ambiente não respondeu em ${TIMEOUT_MS / 1000}s: ${list}. Rode "docker compose --profile tools up -d".`);
+    throw new Error(`The environment did not respond within ${TIMEOUT_MS / 1000}s: ${list}. Run "docker compose --profile tools up -d".`);
   }
 }

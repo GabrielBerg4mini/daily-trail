@@ -1,35 +1,35 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('front: carregamento básico', () => {
-  test('abre a SPA com título e idioma corretos', async ({ page }) => {
+test.describe('front: basic loading', () => {
+  test('opens the SPA with the correct title and language', async ({ page }) => {
     await page.goto('/');
 
     await expect(page).toHaveTitle('TrilhaDiária');
-    await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('app-root')).toBeAttached();
   });
 
-  test('não gera erro de console nem exceção na página', async ({ page }) => {
-    const problemas: string[] = [];
-    page.on('pageerror', (erro) => problemas.push(`exceção: ${erro.message}`));
-    page.on('console', (mensagem) => {
-      if (mensagem.type() === 'error') problemas.push(`console: ${mensagem.text()}`);
+  test('produces no console errors or page exceptions', async ({ page }) => {
+    const problems: string[] = [];
+    page.on('pageerror', (error) => problems.push(`exception: ${error.message}`));
+    page.on('console', (message) => {
+      if (message.type() === 'error') problems.push(`console: ${message.text()}`);
     });
 
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    expect(problemas).toEqual([]);
+    expect(problems).toEqual([]);
   });
 
-  test('não tem rolagem horizontal (RNF-02)', async ({ page }) => {
+  test('has no horizontal scrolling (RNF-02)', async ({ page }) => {
     await page.goto('/');
 
-    const { rolagem, janela } = await page.evaluate(() => ({
-      rolagem: document.documentElement.scrollWidth,
-      janela: window.innerWidth,
+    const { scroll, viewport } = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      viewport: window.innerWidth,
     }));
 
-    expect(rolagem).toBeLessThanOrEqual(janela);
+    expect(scroll).toBeLessThanOrEqual(viewport);
   });
 });

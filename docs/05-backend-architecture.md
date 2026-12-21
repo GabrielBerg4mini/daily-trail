@@ -52,7 +52,7 @@ Migration: T-030.
 | id | bigint PK | |
 | user_id | FK → users | `ON DELETE CASCADE`, índice |
 | name | varchar(60) | |
-| color | enum(`coral`,`mostarda`,`oliva`,`turquesa`,`azul`,`lilas`) | |
+| color | enum(`coral`,`mustard`,`olive`,`teal`,`blue`,`lilac`) | |
 | icon | varchar(30) | uma das 12 chaves |
 | weekdays | json | array de inteiros ISO 1..7 (1 = segunda). Todos os dias = `[1,2,3,4,5,6,7]` |
 | archived_at | timestamp null | |
@@ -85,7 +85,7 @@ Limites de taxa (C-04): `login` 5/min por e-mail + IP; `register` 5/min por IP; 
 | `POST /auth/login` | `AuthController@login` | `throttle:login` (5/min por e-mail + IP) | credencial errada: 422 `INVALID_CREDENTIALS` |
 | `POST /auth/logout` | `AuthController@logout` | 60/min | revoga token atual |
 | `GET /auth/me` | `AuthController@me` | 60/min | |
-| `GET /habits` | `HabitController@index` | 60/min | `?arquivados=true` |
+| `GET /habits` | `HabitController@index` | 60/min | `?archived=true` |
 | `POST /habits` | `HabitController@store` | 60/min | `StoreHabitRequest` |
 | `PUT /habits/{habit}` | `HabitController@update` | 60/min | Policy `update`; última escrita vence (C-09) |
 | `PATCH /habits/{habit}/archive` | `HabitController@archive` | 60/min | Policy `update` |

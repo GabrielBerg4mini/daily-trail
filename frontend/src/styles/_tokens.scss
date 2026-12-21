@@ -1,7 +1,7 @@
 /*
- * Tokens do design system (docs/02-design-system.md) como CSS custom properties.
- * Fonte única das cores: o tema escuro só sobrescreve o que muda.
- * O Tailwind passa a ler estes valores no T-010 (@theme).
+ * Design system tokens (docs/02-design-system.md) as CSS custom properties.
+ * Single source of truth for colors: the dark theme only overrides what changes.
+ * Tailwind starts reading these values in T-010 (@theme).
  */
 :root,
 [data-theme='light'] {
@@ -32,19 +32,19 @@
 }
 
 :root {
-  /* Paleta de hábitos: par suave/forte */
+  /* Habit palette: soft/strong pair */
   --habit-coral-soft: #fde3dd;
   --habit-coral-strong: #e2553f;
-  --habit-mostarda-soft: #fbebc8;
-  --habit-mostarda-strong: #b9791a;
-  --habit-oliva-soft: #e1ecd2;
-  --habit-oliva-strong: #4f7a2c;
-  --habit-turquesa-soft: #d4eeeb;
-  --habit-turquesa-strong: #1f7f78;
-  --habit-azul-soft: #dce5fb;
-  --habit-azul-strong: #3659c9;
-  --habit-lilas-soft: #e9def7;
-  --habit-lilas-strong: #7440b8;
+  --habit-mustard-soft: #fbebc8;
+  --habit-mustard-strong: #b9791a;
+  --habit-olive-soft: #e1ecd2;
+  --habit-olive-strong: #4f7a2c;
+  --habit-teal-soft: #d4eeeb;
+  --habit-teal-strong: #1f7f78;
+  --habit-blue-soft: #dce5fb;
+  --habit-blue-strong: #3659c9;
+  --habit-lilac-soft: #e9def7;
+  --habit-lilac-strong: #7440b8;
 
   --font-display: 'Fraunces', Georgia, serif;
   --font-body: 'Nunito', system-ui, sans-serif;

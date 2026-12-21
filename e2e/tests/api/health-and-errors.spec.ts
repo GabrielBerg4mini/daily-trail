@@ -2,17 +2,17 @@ import { expect, test } from '@playwright/test';
 
 import { API_URL } from '../../support/urls';
 
-test.describe('API: saúde, segurança e formato de erro', () => {
-  test('a rota de saúde responde 200', async ({ request }) => {
-    const resposta = await request.get(`${API_URL}/up`);
+test.describe('API: health, security and error format', () => {
+  test('the health route responds 200', async ({ request }) => {
+    const response = await request.get(`${API_URL}/up`);
 
-    expect(resposta.status()).toBe(200);
+    expect(response.status()).toBe(200);
   });
 
-  test('envia os cabeçalhos de segurança do nginx (C-03)', async ({ request }) => {
-    // Não desestruture `headers`: é um método e perderia o `this` da resposta.
-    const resposta = await request.get(`${API_URL}/up`);
-    const headers = resposta.headers();
+  test('sends the nginx security headers (C-03)', async ({ request }) => {
+    // Do not destructure `headers`: it is a method and would lose the response's `this`.
+    const response = await request.get(`${API_URL}/up`);
+    const headers = response.headers();
 
     expect(headers['x-content-type-options']).toBe('nosniff');
     expect(headers['x-frame-options']).toBe('DENY');
@@ -20,39 +20,39 @@ test.describe('API: saúde, segurança e formato de erro', () => {
     expect(headers['content-security-policy']).toContain("default-src 'none'");
   });
 
-  test('não revela a versão do PHP nem do servidor', async ({ request }) => {
-    const resposta = await request.get(`${API_URL}/up`);
+  test('does not reveal the PHP or server version', async ({ request }) => {
+    const response = await request.get(`${API_URL}/up`);
 
-    expect(resposta.headers()['x-powered-by']).toBeUndefined();
+    expect(response.headers()['x-powered-by']).toBeUndefined();
   });
 
-  test('401 sem token: JSON no formato do contrato, mesmo sem pedir JSON', async ({ request }) => {
-    const resposta = await request.get(`${API_URL}/user`);
+  test('401 without a token: contract-shaped JSON, even without asking for JSON', async ({ request }) => {
+    const response = await request.get(`${API_URL}/user`);
 
-    expect(resposta.status()).toBe(401);
-    expect(await resposta.json()).toEqual({ message: 'Não autenticado.', code: 'UNAUTHENTICATED' });
+    expect(response.status()).toBe(401);
+    expect(await response.json()).toEqual({ message: 'Unauthenticated.', code: 'UNAUTHENTICATED' });
   });
 
-  test('401 com token inválido', async ({ request }) => {
-    const resposta = await request.get(`${API_URL}/user`, {
-      headers: { Authorization: 'Bearer token-que-nao-existe' },
+  test('401 with an invalid token', async ({ request }) => {
+    const response = await request.get(`${API_URL}/user`, {
+      headers: { Authorization: 'Bearer token-that-does-not-exist' },
     });
 
-    expect(resposta.status()).toBe(401);
-    expect((await resposta.json()).code).toBe('UNAUTHENTICATED');
+    expect(response.status()).toBe(401);
+    expect((await response.json()).code).toBe('UNAUTHENTICATED');
   });
 
-  test('404 em rota inexistente segue o formato do contrato', async ({ request }) => {
-    const resposta = await request.get(`${API_URL}/nao-existe`);
+  test('404 on a nonexistent route follows the contract format', async ({ request }) => {
+    const response = await request.get(`${API_URL}/does-not-exist`);
 
-    expect(resposta.status()).toBe(404);
-    expect(await resposta.json()).toEqual({ message: 'Recurso não encontrado.', code: 'NOT_FOUND' });
+    expect(response.status()).toBe(404);
+    expect(await response.json()).toEqual({ message: 'Resource not found.', code: 'NOT_FOUND' });
   });
 
-  test('não expõe arquivos ocultos como o .env', async ({ request }) => {
-    const resposta = await request.get('http://localhost:8000/.env');
+  test('does not expose hidden files such as .env', async ({ request }) => {
+    const response = await request.get('http://localhost:8000/.env');
 
-    expect([403, 404]).toContain(resposta.status());
-    expect(await resposta.text()).not.toContain('APP_KEY');
+    expect([403, 404]).toContain(response.status());
+    expect(await response.text()).not.toContain('APP_KEY');
   });
 });

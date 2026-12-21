@@ -3,8 +3,8 @@
 namespace App\Enums;
 
 /**
- * Códigos de erro da API. Espelha o enum `ErrorCode` do api/openapi.yaml (convenção C-14):
- * o front decide o comportamento por este código, nunca pelo texto da mensagem.
+ * API error codes. Mirrors the `ErrorCode` enum in api/openapi.yaml (convention C-14):
+ * the front end decides behavior by this code, never by the message text.
  */
 enum ErrorCode: string
 {

@@ -3,10 +3,10 @@ import { withThemeByDataAttribute } from '@storybook/addon-themes';
 
 const preview: Preview = {
   decorators: [
-    // Toggle de tema na barra do Storybook: grava data-theme no <html> (igual ao app).
+    // Theme toggle in the Storybook toolbar: sets data-theme on <html> (same as the app).
     withThemeByDataAttribute({
-      themes: { claro: 'light', escuro: 'dark' },
-      defaultTheme: 'claro',
+      themes: { light: 'light', dark: 'dark' },
+      defaultTheme: 'light',
       attributeName: 'data-theme',
     }),
   ],

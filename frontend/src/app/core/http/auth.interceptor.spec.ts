@@ -29,7 +29,7 @@ describe('authInterceptor', () => {
 
   afterEach(() => controller.verify());
 
-  it('anexa o token Bearer às chamadas da API', () => {
+  it('attaches the Bearer token to API calls', () => {
     tokens.set('abc123');
 
     http.get(`${API}/habits`).subscribe();
@@ -39,7 +39,7 @@ describe('authInterceptor', () => {
     req.flush({});
   });
 
-  it('não envia cabeçalho Authorization quando não há token', () => {
+  it('does not send an Authorization header when there is no token', () => {
     http.get(`${API}/habits`).subscribe();
 
     const req = controller.expectOne(`${API}/habits`);
@@ -47,22 +47,22 @@ describe('authInterceptor', () => {
     req.flush({});
   });
 
-  it('nunca manda o token para outro endereço (vazamento para terceiros)', () => {
+  it('never sends the token to another origin (third-party leak)', () => {
     tokens.set('abc123');
 
-    http.get('https://terceiro.example/dados').subscribe();
+    http.get('https://third-party.example/data').subscribe();
 
-    const req = controller.expectOne('https://terceiro.example/dados');
+    const req = controller.expectOne('https://third-party.example/data');
     expect(req.request.headers.has('Authorization')).toBe(false);
     req.flush({});
   });
 
-  it('não confunde um endereço parecido com a API', () => {
+  it('does not confuse a URL that merely looks like the API', () => {
     tokens.set('abc123');
 
-    http.get('http://api.test/api-falsa/habits').subscribe();
+    http.get('http://api.test/fake-api/habits').subscribe();
 
-    const req = controller.expectOne('http://api.test/api-falsa/habits');
+    const req = controller.expectOne('http://api.test/fake-api/habits');
     expect(req.request.headers.has('Authorization')).toBe(false);
     req.flush({});
   });

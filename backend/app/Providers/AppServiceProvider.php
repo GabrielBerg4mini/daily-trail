@@ -22,8 +22,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Convenção C-04: rotas autenticadas têm 60 requisições por minuto, por usuário.
-        // Sem usuário (não deveria acontecer nestas rotas), cai para o IP.
+        // Convention C-04: authenticated routes get 60 requests per minute, per user.
+        // Without a user (should not happen on these routes), falls back to the IP.
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)
             ->by((string) ($request->user()?->getAuthIdentifier() ?: $request->ip())));
     }

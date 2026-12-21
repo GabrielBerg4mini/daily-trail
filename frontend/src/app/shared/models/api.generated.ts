@@ -13,7 +13,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Cadastrar usuário (limite de 5 por minuto por IP) */
+        /** Register a user (limit of 5 per minute per IP) */
         post: operations["register"];
         delete?: never;
         options?: never;
@@ -30,7 +30,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Entrar (limite de 5 tentativas por minuto por e-mail + IP) */
+        /** Log in (limit of 5 attempts per minute per email + IP) */
         post: operations["login"];
         delete?: never;
         options?: never;
@@ -47,7 +47,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Sair (revoga o token atual) */
+        /** Log out (revokes the current token) */
         post: operations["logout"];
         delete?: never;
         options?: never;
@@ -62,7 +62,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Usuário autenticado */
+        /** Authenticated user */
         get: operations["getCurrentUser"];
         put?: never;
         post?: never;
@@ -79,10 +79,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Listar hábitos do usuário */
+        /** List the user's habits */
         get: operations["listHabits"];
         put?: never;
-        /** Criar hábito */
+        /** Create a habit */
         post: operations["createHabit"];
         delete?: never;
         options?: never;
@@ -100,10 +100,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Atualizar hábito */
+        /** Update a habit */
         put: operations["updateHabit"];
         post?: never;
-        /** Excluir hábito e seus registros */
+        /** Delete a habit and its logs */
         delete: operations["deleteHabit"];
         options?: never;
         head?: never;
@@ -125,7 +125,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Arquivar hábito */
+        /** Archive a habit */
         patch: operations["archiveHabit"];
         trace?: never;
     };
@@ -144,7 +144,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Desarquivar hábito */
+        /** Unarchive a habit */
         patch: operations["unarchiveHabit"];
         trace?: never;
     };
@@ -160,17 +160,17 @@ export interface paths {
         };
         get?: never;
         /**
-         * Marcar hábito como feito na data (idempotente)
-         * @description Regras, validadas nesta ordem: posse do hábito (404), formato da data (`INVALID_DATE`),
-         *     data não futura (`DATE_IN_FUTURE`), data entre hoje−7 e hoje no fuso do usuário
-         *     (`DATE_OUT_OF_RANGE`), hábito ativo (`HABIT_ARCHIVED`) e dia esperado (`DAY_NOT_EXPECTED`).
-         *     Repetir a chamada não cria duplicata e retorna o mesmo resultado.
+         * Mark a habit as done on a date (idempotent)
+         * @description Rules, validated in this order: habit ownership (404), date format (`INVALID_DATE`),
+         *     date not in the future (`DATE_IN_FUTURE`), date between today−7 and today in the user's timezone
+         *     (`DATE_OUT_OF_RANGE`), active habit (`HABIT_ARCHIVED`) and expected day (`DAY_NOT_EXPECTED`).
+         *     Repeating the call creates no duplicate and returns the same result.
          */
         put: operations["markHabitLog"];
         post?: never;
         /**
-         * Desmarcar hábito na data (idempotente)
-         * @description Mesmas regras e mesma ordem de validação do `PUT`.
+         * Unmark a habit on a date (idempotent)
+         * @description Same rules and same validation order as `PUT`.
          */
         delete: operations["unmarkHabitLog"];
         options?: never;
@@ -185,7 +185,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Hábitos esperados no dia, com estado e sequência */
+        /** Habits expected on the day, with state and streak */
         get: operations["getToday"];
         put?: never;
         post?: never;
@@ -202,7 +202,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Grade semanal (segunda a domingo) */
+        /** Weekly grid (Monday to Sunday) */
         get: operations["getWeek"];
         put?: never;
         post?: never;
@@ -219,7 +219,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Estatísticas gerais e por hábito */
+        /** Overall and per-habit stats */
         get: operations["getStats"];
         put?: never;
         post?: never;
@@ -234,9 +234,9 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
-         * @description Códigos estáveis usados pelo front (nunca decida pelo texto da `message`).
-         *     401 `UNAUTHENTICATED`; 404 `NOT_FOUND` (inclusive recurso de outro usuário);
-         *     422 `VALIDATION_ERROR`, `INVALID_CREDENTIALS` e os cinco de marcação
+         * @description Stable codes used by the front end (never decide by the `message` text).
+         *     401 `UNAUTHENTICATED`; 404 `NOT_FOUND` (including another user's resource);
+         *     422 `VALIDATION_ERROR`, `INVALID_CREDENTIALS` and the five logging ones
          *     (`INVALID_DATE`, `DATE_IN_FUTURE`, `DATE_OUT_OF_RANGE`, `HABIT_ARCHIVED`, `DAY_NOT_EXPECTED`);
          *     429 `TOO_MANY_REQUESTS`.
          * @enum {string}
@@ -250,9 +250,9 @@ export interface components {
             };
         };
         /** @enum {string} */
-        Color: "coral" | "mostarda" | "oliva" | "turquesa" | "azul" | "lilas";
+        Color: "coral" | "mustard" | "olive" | "teal" | "blue" | "lilac";
         /** @enum {string} */
-        Icon: "agua" | "livro" | "corrida" | "meditacao" | "dormir" | "estudo" | "codigo" | "maca" | "musica" | "dinheiro" | "caminhada" | "coracao";
+        Icon: "water" | "book" | "running" | "meditation" | "sleep" | "study" | "code" | "apple" | "music" | "money" | "walking" | "heart";
         /**
          * @example [
          *       1,
@@ -327,9 +327,9 @@ export interface components {
             /** Format: date */
             date: string;
             /**
-             * @description `done` feito; `pending` esperado e não feito (editável);
-             *     `not_expected` fora da frequência; `locked` além da janela de 7 dias;
-             *     `future` ainda não chegou.
+             * @description `done` completed; `pending` expected and not done (editable);
+             *     `not_expected` outside the schedule; `locked` beyond the 7-day window;
+             *     `future` has not arrived yet.
              * @enum {string}
              */
             state: "done" | "pending" | "not_expected" | "locked" | "future";
@@ -337,12 +337,12 @@ export interface components {
         WeekView: {
             /**
              * Format: date
-             * @description Segunda-feira
+             * @description Monday
              */
             start: string;
             /**
              * Format: date
-             * @description Domingo
+             * @description Sunday
              */
             end: string;
             is_current_week: boolean;
@@ -357,7 +357,7 @@ export interface components {
             longest_streak: number;
             /**
              * Format: float
-             * @description Nulo quando não houve dias esperados no período.
+             * @description Null when there were no expected days in the period.
              */
             completion_rate_30d: number | null;
             total_done: number;
@@ -369,7 +369,7 @@ export interface components {
         };
     };
     responses: {
-        /** @description Token ausente ou inválido */
+        /** @description Missing or invalid token */
         Unauthenticated: {
             headers: {
                 [name: string]: unknown;
@@ -377,14 +377,14 @@ export interface components {
             content: {
                 /**
                  * @example {
-                 *       "message": "Não autenticado.",
+                 *       "message": "Unauthenticated.",
                  *       "code": "UNAUTHENTICATED"
                  *     }
                  */
                 "application/json": components["schemas"]["Error"];
             };
         };
-        /** @description Recurso inexistente ou de outro usuário */
+        /** @description Resource does not exist or belongs to another user */
         NotFound: {
             headers: {
                 [name: string]: unknown;
@@ -392,14 +392,14 @@ export interface components {
             content: {
                 /**
                  * @example {
-                 *       "message": "Recurso não encontrado.",
+                 *       "message": "Resource not found.",
                  *       "code": "NOT_FOUND"
                  *     }
                  */
                 "application/json": components["schemas"]["Error"];
             };
         };
-        /** @description Dados inválidos */
+        /** @description Invalid data */
         ValidationError: {
             headers: {
                 [name: string]: unknown;
@@ -407,11 +407,11 @@ export interface components {
             content: {
                 /**
                  * @example {
-                 *       "message": "Os dados informados são inválidos.",
+                 *       "message": "The given data is invalid.",
                  *       "code": "VALIDATION_ERROR",
                  *       "errors": {
                  *         "name": [
-                 *           "O nome deve ter entre 2 e 60 caracteres."
+                 *           "The name must be between 2 and 60 characters."
                  *         ]
                  *       }
                  *     }
@@ -420,8 +420,8 @@ export interface components {
             };
         };
         /**
-         * @description Regra de marcação violada (ou data malformada). O `code` indica qual; a ordem de validação
-         *     está na descrição do `PUT`. A mesma resposta vale para o `DELETE`.
+         * @description Logging rule violated (or malformed date). The `code` says which one; the validation order
+         *     is in the `PUT` description. The same response applies to `DELETE`.
          */
         MarkingRuleError: {
             headers: {
@@ -432,19 +432,19 @@ export interface components {
             };
         };
         /**
-         * @description Limite de requisições excedido (C-04: login 5/min por e-mail + IP; cadastro 5/min por IP;
-         *     demais rotas 60/min por usuário).
+         * @description Rate limit exceeded (C-04: login 5/min per email + IP; sign-up 5/min per IP;
+         *     other routes 60/min per user).
          */
         TooManyRequests: {
             headers: {
-                /** @description Segundos até a próxima tentativa. */
+                /** @description Seconds until the next attempt. */
                 "Retry-After"?: number;
                 [name: string]: unknown;
             };
             content: {
                 /**
                  * @example {
-                 *       "message": "Muitas tentativas. Aguarde um minuto.",
+                 *       "message": "Too many attempts. Please wait a minute.",
                  *       "code": "TOO_MANY_REQUESTS"
                  *     }
                  */
@@ -475,7 +475,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Usuário criado */
+            /** @description User created */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -501,7 +501,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Autenticado */
+            /** @description Authenticated */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -510,7 +510,7 @@ export interface operations {
                     "application/json": components["schemas"]["AuthResponse"];
                 };
             };
-            /** @description Credenciais inválidas (mensagem genérica) ou campos inválidos */
+            /** @description Invalid credentials (generic message) or invalid fields */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -518,7 +518,7 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Credenciais inválidas.",
+                     *       "message": "Invalid credentials.",
                      *       "code": "INVALID_CREDENTIALS"
                      *     }
                      */
@@ -537,7 +537,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Sem conteúdo */
+            /** @description No content */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -575,8 +575,8 @@ export interface operations {
     listHabits: {
         parameters: {
             query?: {
-                /** @description Se `true`, retorna apenas arquivados. Padrão retorna apenas ativos. */
-                arquivados?: boolean;
+                /** @description If `true`, returns only archived habits. By default, returns only active ones. */
+                archived?: boolean;
             };
             header?: never;
             path?: never;
@@ -612,7 +612,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Criado */
+            /** @description Created */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -643,7 +643,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Atualizado */
+            /** @description Updated */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -671,7 +671,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Excluído */
+            /** @description Deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -694,7 +694,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Arquivado */
+            /** @description Archived */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -721,7 +721,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Desarquivado */
+            /** @description Unarchived */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -749,7 +749,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Marcado */
+            /** @description Marked */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -776,7 +776,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Desmarcado */
+            /** @description Unmarked */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -794,7 +794,7 @@ export interface operations {
     getToday: {
         parameters: {
             query?: {
-                /** @description Data de referência. Padrão é hoje no fuso do usuário. Formato inválido retorna 422 `VALIDATION_ERROR`. */
+                /** @description Reference date. Defaults to today in the user's timezone. An invalid format returns 422 `VALIDATION_ERROR`. */
                 date?: string;
             };
             header?: never;
@@ -820,7 +820,7 @@ export interface operations {
     getWeek: {
         parameters: {
             query?: {
-                /** @description Segunda-feira da semana. Padrão é a semana atual. Se não for segunda-feira ou for posterior à semana atual, retorna 422 `VALIDATION_ERROR` (campo `start`). */
+                /** @description Monday of the week. Defaults to the current week. If it is not a Monday or is later than the current week, returns 422 `VALIDATION_ERROR` (field `start`). */
                 start?: string;
             };
             header?: never;

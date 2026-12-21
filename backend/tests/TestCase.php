@@ -8,11 +8,11 @@ use RuntimeException;
 abstract class TestCase extends BaseTestCase
 {
     /**
-     * Trava de segurança: o RefreshDatabase apaga todas as tabelas do banco configurado.
-     * Se por engano os testes apontarem para o banco de desenvolvimento, aborta antes.
+     * Safety lock: RefreshDatabase drops all tables of the configured database.
+     * If the tests are mistakenly pointed at the development database, abort first.
      *
-     * Fica em setUpTraits() (e não em beforeRefreshingDatabase()) porque o trait
-     * RefreshDatabase define o segundo e sobrescreveria este método herdado.
+     * It lives in setUpTraits() (and not in beforeRefreshingDatabase()) because the
+     * RefreshDatabase trait defines the latter and would override this inherited method.
      */
     protected function setUpTraits()
     {
@@ -21,7 +21,7 @@ abstract class TestCase extends BaseTestCase
 
         if (! str_ends_with($database, '_test')) {
             throw new RuntimeException(
-                "Os testes só podem rodar em um banco terminado em '_test' (atual: '{$database}')."
+                "Tests may only run against a database whose name ends in \"_test\" (current: {$database})"
             );
         }
 

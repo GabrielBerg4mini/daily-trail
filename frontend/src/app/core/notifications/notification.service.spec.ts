@@ -9,33 +9,33 @@ describe('NotificationService', () => {
     service = TestBed.inject(NotificationService);
   });
 
-  it('começa sem mensagens', () => {
+  it('starts with no messages', () => {
     expect(service.items()).toEqual([]);
   });
 
-  it('acumula mensagens com tipo e texto, cada uma com um id próprio', () => {
-    const a = service.error('Falhou');
-    const b = service.success('Salvo');
+  it('accumulates messages with a kind and text, each with its own id', () => {
+    const a = service.error('Failed');
+    const b = service.success('Saved');
 
     expect(a).not.toBe(b);
     expect(service.items()).toEqual([
-      { id: a, kind: 'error', message: 'Falhou' },
-      { id: b, kind: 'success', message: 'Salvo' },
+      { id: a, kind: 'error', message: 'Failed' },
+      { id: b, kind: 'success', message: 'Saved' },
     ]);
   });
 
-  it('remove só a mensagem dispensada', () => {
-    const a = service.info('Um');
-    service.info('Dois');
+  it('removes only the dismissed message', () => {
+    const a = service.info('One');
+    service.info('Two');
 
     service.dismiss(a);
 
-    expect(service.items().map((n) => n.message)).toEqual(['Dois']);
+    expect(service.items().map((n) => n.message)).toEqual(['Two']);
   });
 
-  it('limpa todas as mensagens', () => {
-    service.info('Um');
-    service.error('Dois');
+  it('clears all messages', () => {
+    service.info('One');
+    service.error('Two');
 
     service.clear();
 

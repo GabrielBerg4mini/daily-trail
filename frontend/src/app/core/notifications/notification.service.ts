@@ -9,9 +9,9 @@ export interface AppNotification {
 }
 
 /**
- * Fila de mensagens para o usuário. Só guarda o estado: quem exibe é o componente toast (T-017),
- * que lê `items()` e chama `dismiss()` ao fechar. Assim os interceptors e as telas já podem avisar
- * erros sem depender de um componente visual que ainda não existe.
+ * Message queue for the user. It only holds state: the toast component (T-017) renders it,
+ * reading `items()` and calling `dismiss()` on close. This way interceptors and screens can already
+ * report errors without depending on a visual component that does not exist yet.
  */
 @Injectable({ providedIn: 'root' })
 export class NotificationService {

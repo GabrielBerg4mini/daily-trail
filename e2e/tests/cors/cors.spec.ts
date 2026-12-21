@@ -2,62 +2,62 @@ import { expect, test } from '@playwright/test';
 
 import { API_URL, FRONT_URL_OTHER_ORIGIN } from '../../support/urls';
 
-// Aqui quem aplica a regra é o navegador de verdade. É o único jeito de provar que o CORS
-// funciona para o front e bloqueia o resto (os testes do back só olham os cabeçalhos).
+// Here the real browser enforces the rule. It is the only way to prove that CORS
+// works for the front end and blocks everything else (the back-end tests only check the headers).
 
-type Resultado =
-  | { bloqueado: false; status: number; corpo: unknown }
-  | { bloqueado: true };
+type Result =
+  | { blocked: false; status: number; body: unknown }
+  | { blocked: true };
 
-async function chamarDaPagina(
+async function callFromPage(
   page: import('@playwright/test').Page,
   url: string,
   headers: Record<string, string> = {},
-): Promise<Resultado> {
+): Promise<Result> {
   return page.evaluate(
     async ({ url, headers }) => {
       try {
-        const resposta = await fetch(url, { headers });
-        return { bloqueado: false as const, status: resposta.status, corpo: await resposta.json() };
+        const response = await fetch(url, { headers });
+        return { blocked: false as const, status: response.status, body: await response.json() };
       } catch {
-        return { bloqueado: true as const };
+        return { blocked: true as const };
       }
     },
     { url, headers },
   );
 }
 
-test.describe('CORS visto pelo navegador', () => {
-  test('o front (localhost:4200) consegue chamar a API', async ({ page }) => {
+test.describe('CORS as seen by the browser', () => {
+  test('the front end (localhost:4200) can call the API', async ({ page }) => {
     await page.goto('/');
 
-    const resultado = await chamarDaPagina(page, `${API_URL}/user`, { Accept: 'application/json' });
+    const result = await callFromPage(page, `${API_URL}/user`, { Accept: 'application/json' });
 
-    // 401 é a resposta correta sem token. O que importa: o navegador deixou ler o corpo.
-    expect(resultado).toEqual({
-      bloqueado: false,
+    // 401 is the correct response without a token. What matters: the browser allowed reading the body.
+    expect(result).toEqual({
+      blocked: false,
       status: 401,
-      corpo: { message: 'Não autenticado.', code: 'UNAUTHENTICATED' },
+      body: { message: 'Unauthenticated.', code: 'UNAUTHENTICATED' },
     });
   });
 
-  test('o cabeçalho Authorization passa pelo preflight', async ({ page }) => {
+  test('the Authorization header passes the preflight', async ({ page }) => {
     await page.goto('/');
 
-    // Authorization obriga o navegador a fazer uma checagem prévia (OPTIONS).
-    const resultado = await chamarDaPagina(page, `${API_URL}/user`, {
+    // Authorization forces the browser to make a preliminary check (OPTIONS).
+    const result = await callFromPage(page, `${API_URL}/user`, {
       Accept: 'application/json',
-      Authorization: 'Bearer qualquer',
+      Authorization: 'Bearer anything',
     });
 
-    expect(resultado.bloqueado).toBe(false);
+    expect(result.blocked).toBe(false);
   });
 
-  test('outra origem não consegue ler a resposta da API', async ({ page }) => {
+  test('another origin cannot read the API response', async ({ page }) => {
     await page.goto(FRONT_URL_OTHER_ORIGIN);
 
-    const resultado = await chamarDaPagina(page, `${API_URL}/up`);
+    const result = await callFromPage(page, `${API_URL}/up`);
 
-    expect(resultado).toEqual({ bloqueado: true });
+    expect(result).toEqual({ blocked: true });
   });
 });
