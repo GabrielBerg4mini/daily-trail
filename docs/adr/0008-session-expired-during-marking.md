@@ -10,7 +10,7 @@ Com token de 7 dias, o 401 pode chegar em qualquer chamada, inclusive numa marca
 
 ## Opções consideradas
 
-1. **Reverter, mostrar o toast e levar a `/entrar` (o interceptor limpa a sessão).** Prós: previsível e simples; nada é salvo sem sessão. Contras: a pessoa precisa marcar de novo depois do login.
+1. **Reverter, mostrar o toast e levar a `/login` (o interceptor limpa a sessão).** Prós: previsível e simples; nada é salvo sem sessão. Contras: a pessoa precisa marcar de novo depois do login.
 2. **Guardar a ação e repetir após novo login.** Prós: menos atrito. Contras: exige fila de sincronização, fora do escopo (offline).
 
 ## Decisão

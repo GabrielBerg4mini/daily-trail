@@ -42,11 +42,11 @@ Defina como **CSS custom properties** (fonte única). O Tailwind lê esses valor
 | Nome | Fundo suave | Cor forte |
 |---|---|---|
 | coral | `#FDE3DD` | `#E2553F` |
-| mostarda | `#FBEBC8` | `#B9791A` |
-| oliva | `#E1ECD2` | `#4F7A2C` |
-| turquesa | `#D4EEEB` | `#1F7F78` |
-| azul | `#DCE5FB` | `#3659C9` |
-| lilás | `#E9DEF7` | `#7440B8` |
+| mustard (mostarda) | `#FBEBC8` | `#B9791A` |
+| olive (oliva) | `#E1ECD2` | `#4F7A2C` |
+| teal (turquesa) | `#D4EEEB` | `#1F7F78` |
+| blue (azul) | `#DCE5FB` | `#3659C9` |
+| lilac (lilás) | `#E9DEF7` | `#7440B8` |
 
 Cada hábito usa o par suave/forte (`--habit-soft`, `--habit-strong`) definido via classe modificadora BEM.
 
@@ -106,7 +106,7 @@ habit-card
   habit-card__meta
   habit-card--done
   habit-card--archived
-  habit-card--habit-oliva
+  habit-card--habit-olive
 ```
 
 ## 3. Componentes e stories (Storybook)

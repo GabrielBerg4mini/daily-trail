@@ -6,27 +6,27 @@ info:
     name: MIT
     url: https://opensource.org/licenses/MIT
   description: |
-    Contrato da API do TrilhaDiária. Fonte da verdade entre front e back.
-    - Autenticação: token Bearer (Laravel Sanctum).
-    - Datas de calendário: `YYYY-MM-DD`, sempre no fuso do usuário.
-    - Dias da semana: inteiros ISO 1..7 (1 = segunda, 7 = domingo).
-    - Erros seguem o schema `Error` (`{ message, code, errors? }`). O front decide o comportamento pelo `code` (enum `ErrorCode`), não pela `message`.
-    - Token: Sanctum, expira em **7 dias** (10080 min) e é revogado no logout (convenção C-03).
-    - Limites de taxa (convenção C-04): `POST /auth/login` 5/min por e-mail + IP; `POST /auth/register` 5/min por IP;
-      demais rotas autenticadas 60/min por usuário. Excedido: 429 `TOO_MANY_REQUESTS` com cabeçalho `Retry-After`.
-    - Convenções comuns dos projetos: `CONVENTIONS.md`.
+    TrilhaDiária API contract. Single source of truth between front end and back end.
+    - Authentication: Bearer token (Laravel Sanctum).
+    - Calendar dates: `YYYY-MM-DD`, always in the user's timezone.
+    - Weekdays: ISO integers 1..7 (1 = Monday, 7 = Sunday).
+    - Errors follow the `Error` schema (`{ message, code, errors? }`). The front end decides behavior by `code` (enum `ErrorCode`), never by `message`.
+    - Token: Sanctum, expires in **7 days** (10080 min) and is revoked on logout (convention C-03).
+    - Rate limits (convention C-04): `POST /auth/login` 5/min per email + IP; `POST /auth/register` 5/min per IP;
+      other authenticated routes 60/min per user. When exceeded: 429 `TOO_MANY_REQUESTS` with a `Retry-After` header.
+    - Shared project conventions: `CONVENTIONS.md`.
 servers:
   - url: http://localhost:8000/api
-    description: Desenvolvimento local
+    description: Local development
 tags:
   - name: Auth
-    description: Cadastro, login, logout e consulta do usuário autenticado.
-  - name: Hábitos
-    description: Criar, listar, editar, arquivar, desarquivar e excluir hábitos.
-  - name: Marcações
-    description: Marcar e desmarcar um hábito em uma data (operações idempotentes, com janela de 7 dias).
-  - name: Visões
-    description: Telas calculadas pelo servidor, que são Hoje, Semana e Estatísticas.
+    description: Sign up, log in, log out and fetch the authenticated user.
+  - name: Habits
+    description: Create, list, edit, archive, unarchive and delete habits.
+  - name: Logs
+    description: Mark and unmark a habit on a date (idempotent operations, within a 7-day window).
+  - name: Views
+    description: 'Screens computed by the server: Today, Week and Stats.'
 
 security:
   - bearerAuth: []
@@ -36,7 +36,7 @@ paths:
     post:
       operationId: register
       tags: [Auth]
-      summary: Cadastrar usuário (limite de 5 por minuto por IP)
+      summary: Register a user (limit of 5 per minute per IP)
       security: []
       requestBody:
         required: true
@@ -45,7 +45,7 @@ paths:
             schema: { $ref: '#/components/schemas/RegisterRequest' }
       responses:
         '201':
-          description: Usuário criado
+          description: User created
           content:
             application/json:
               schema: { $ref: '#/components/schemas/AuthResponse' }
@@ -56,7 +56,7 @@ paths:
     post:
       operationId: login
       tags: [Auth]
-      summary: Entrar (limite de 5 tentativas por minuto por e-mail + IP)
+      summary: Log in (limit of 5 attempts per minute per email + IP)
       security: []
       requestBody:
         required: true
@@ -65,17 +65,17 @@ paths:
             schema: { $ref: '#/components/schemas/LoginRequest' }
       responses:
         '200':
-          description: Autenticado
+          description: Authenticated
           content:
             application/json:
               schema: { $ref: '#/components/schemas/AuthResponse' }
         '422':
-          description: Credenciais inválidas (mensagem genérica) ou campos inválidos
+          description: Invalid credentials (generic message) or invalid fields
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
               example:
-                message: Credenciais inválidas.
+                message: Invalid credentials.
                 code: INVALID_CREDENTIALS
         '429': { $ref: '#/components/responses/TooManyRequests' }
 
@@ -83,9 +83,9 @@ paths:
     post:
       operationId: logout
       tags: [Auth]
-      summary: Sair (revoga o token atual)
+      summary: Log out (revokes the current token)
       responses:
-        '204': { description: Sem conteúdo }
+        '204': { description: No content }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
 
@@ -93,7 +93,7 @@ paths:
     get:
       operationId: getCurrentUser
       tags: [Auth]
-      summary: Usuário autenticado
+      summary: Authenticated user
       responses:
         '200':
           description: OK
@@ -110,12 +110,12 @@ paths:
   /habits:
     get:
       operationId: listHabits
-      tags: [Hábitos]
-      summary: Listar hábitos do usuário
+      tags: [Habits]
+      summary: List the user's habits
       parameters:
-        - name: arquivados
+        - name: archived
           in: query
-          description: Se `true`, retorna apenas arquivados. Padrão retorna apenas ativos.
+          description: If `true`, returns only archived habits. By default, returns only active ones.
           schema: { type: boolean, default: false }
       responses:
         '200':
@@ -133,8 +133,8 @@ paths:
         '429': { $ref: '#/components/responses/TooManyRequests' }
     post:
       operationId: createHabit
-      tags: [Hábitos]
-      summary: Criar hábito
+      tags: [Habits]
+      summary: Create a habit
       requestBody:
         required: true
         content:
@@ -142,7 +142,7 @@ paths:
             schema: { $ref: '#/components/schemas/HabitInput' }
       responses:
         '201':
-          description: Criado
+          description: Created
           content:
             application/json:
               schema:
@@ -159,8 +159,8 @@ paths:
       - $ref: '#/components/parameters/HabitId'
     put:
       operationId: updateHabit
-      tags: [Hábitos]
-      summary: Atualizar hábito
+      tags: [Habits]
+      summary: Update a habit
       requestBody:
         required: true
         content:
@@ -168,7 +168,7 @@ paths:
             schema: { $ref: '#/components/schemas/HabitInput' }
       responses:
         '200':
-          description: Atualizado
+          description: Updated
           content:
             application/json:
               schema:
@@ -182,10 +182,10 @@ paths:
         '429': { $ref: '#/components/responses/TooManyRequests' }
     delete:
       operationId: deleteHabit
-      tags: [Hábitos]
-      summary: Excluir hábito e seus registros
+      tags: [Habits]
+      summary: Delete a habit and its logs
       responses:
-        '204': { description: Excluído }
+        '204': { description: Deleted }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
@@ -195,11 +195,11 @@ paths:
       - $ref: '#/components/parameters/HabitId'
     patch:
       operationId: archiveHabit
-      tags: [Hábitos]
-      summary: Arquivar hábito
+      tags: [Habits]
+      summary: Archive a habit
       responses:
         '200':
-          description: Arquivado
+          description: Archived
           content:
             application/json:
               schema:
@@ -216,11 +216,11 @@ paths:
       - $ref: '#/components/parameters/HabitId'
     patch:
       operationId: unarchiveHabit
-      tags: [Hábitos]
-      summary: Desarquivar hábito
+      tags: [Habits]
+      summary: Unarchive a habit
       responses:
         '200':
-          description: Desarquivado
+          description: Unarchived
           content:
             application/json:
               schema:
@@ -238,16 +238,16 @@ paths:
       - $ref: '#/components/parameters/Date'
     put:
       operationId: markHabitLog
-      tags: [Marcações]
-      summary: Marcar hábito como feito na data (idempotente)
+      tags: [Logs]
+      summary: Mark a habit as done on a date (idempotent)
       description: |
-        Regras, validadas nesta ordem: posse do hábito (404), formato da data (`INVALID_DATE`),
-        data não futura (`DATE_IN_FUTURE`), data entre hoje−7 e hoje no fuso do usuário
-        (`DATE_OUT_OF_RANGE`), hábito ativo (`HABIT_ARCHIVED`) e dia esperado (`DAY_NOT_EXPECTED`).
-        Repetir a chamada não cria duplicata e retorna o mesmo resultado.
+        Rules, validated in this order: habit ownership (404), date format (`INVALID_DATE`),
+        date not in the future (`DATE_IN_FUTURE`), date between today−7 and today in the user's timezone
+        (`DATE_OUT_OF_RANGE`), active habit (`HABIT_ARCHIVED`) and expected day (`DAY_NOT_EXPECTED`).
+        Repeating the call creates no duplicate and returns the same result.
       responses:
         '200':
-          description: Marcado
+          description: Marked
           content:
             application/json:
               schema: { $ref: '#/components/schemas/LogResult' }
@@ -257,12 +257,12 @@ paths:
         '429': { $ref: '#/components/responses/TooManyRequests' }
     delete:
       operationId: unmarkHabitLog
-      tags: [Marcações]
-      summary: Desmarcar hábito na data (idempotente)
-      description: Mesmas regras e mesma ordem de validação do `PUT`.
+      tags: [Logs]
+      summary: Unmark a habit on a date (idempotent)
+      description: Same rules and same validation order as `PUT`.
       responses:
         '200':
-          description: Desmarcado
+          description: Unmarked
           content:
             application/json:
               schema: { $ref: '#/components/schemas/LogResult' }
@@ -274,13 +274,13 @@ paths:
   /today:
     get:
       operationId: getToday
-      tags: [Visões]
-      summary: Hábitos esperados no dia, com estado e sequência
+      tags: [Views]
+      summary: Habits expected on the day, with state and streak
       parameters:
         - name: date
           in: query
           description: >-
-            Data de referência. Padrão é hoje no fuso do usuário. Formato inválido retorna 422 `VALIDATION_ERROR`.
+            Reference date. Defaults to today in the user's timezone. An invalid format returns 422 `VALIDATION_ERROR`.
           schema: { type: string, format: date }
       responses:
         '200':
@@ -295,14 +295,14 @@ paths:
   /week:
     get:
       operationId: getWeek
-      tags: [Visões]
-      summary: Grade semanal (segunda a domingo)
+      tags: [Views]
+      summary: Weekly grid (Monday to Sunday)
       parameters:
         - name: start
           in: query
           description: >-
-            Segunda-feira da semana. Padrão é a semana atual. Se não for segunda-feira ou for posterior
-            à semana atual, retorna 422 `VALIDATION_ERROR` (campo `start`).
+            Monday of the week. Defaults to the current week. If it is not a Monday or is later
+            than the current week, returns 422 `VALIDATION_ERROR` (field `start`).
           schema: { type: string, format: date }
       responses:
         '200':
@@ -317,8 +317,8 @@ paths:
   /stats:
     get:
       operationId: getStats
-      tags: [Visões]
-      summary: Estatísticas gerais e por hábito
+      tags: [Views]
+      summary: Overall and per-habit stats
       responses:
         '200':
           description: OK
@@ -348,70 +348,70 @@ components:
 
   responses:
     Unauthenticated:
-      description: Token ausente ou inválido
+      description: Missing or invalid token
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
-          example: { message: Não autenticado., code: UNAUTHENTICATED }
+          example: { message: Unauthenticated., code: UNAUTHENTICATED }
     NotFound:
-      description: Recurso inexistente ou de outro usuário
+      description: Resource does not exist or belongs to another user
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
-          example: { message: Recurso não encontrado., code: NOT_FOUND }
+          example: { message: Resource not found., code: NOT_FOUND }
     ValidationError:
-      description: Dados inválidos
+      description: Invalid data
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
           example:
-            message: Os dados informados são inválidos.
+            message: The given data is invalid.
             code: VALIDATION_ERROR
             errors:
-              name: ['O nome deve ter entre 2 e 60 caracteres.']
+              name: ['The name must be between 2 and 60 characters.']
     MarkingRuleError:
       description: |
-        Regra de marcação violada (ou data malformada). O `code` indica qual; a ordem de validação
-        está na descrição do `PUT`. A mesma resposta vale para o `DELETE`.
+        Logging rule violated (or malformed date). The `code` says which one; the validation order
+        is in the `PUT` description. The same response applies to `DELETE`.
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
           examples:
             invalidDate:
-              summary: Data malformada
-              value: { message: Data inválida. Use o formato AAAA-MM-DD., code: INVALID_DATE }
+              summary: Malformed date
+              value: { message: Invalid date. Use the YYYY-MM-DD format., code: INVALID_DATE }
             dateInFuture:
-              summary: Data futura
-              value: { message: Não é possível marcar uma data futura., code: DATE_IN_FUTURE }
+              summary: Future date
+              value: { message: You cannot mark a future date., code: DATE_IN_FUTURE }
             dateOutOfRange:
-              summary: Mais de 7 dias atrás
-              value: { message: Só é possível marcar até 7 dias atrás., code: DATE_OUT_OF_RANGE }
+              summary: More than 7 days ago
+              value: { message: You can only mark up to 7 days back., code: DATE_OUT_OF_RANGE }
             habitArchived:
-              summary: Hábito arquivado
-              value: { message: Hábito arquivado não aceita marcações., code: HABIT_ARCHIVED }
+              summary: Archived habit
+              value: { message: An archived habit does not accept marks., code: HABIT_ARCHIVED }
             dayNotExpected:
-              summary: Dia fora da frequência
-              value: { message: O hábito não é esperado neste dia., code: DAY_NOT_EXPECTED }
+              summary: Day outside the schedule
+              value: { message: The habit is not expected on this day., code: DAY_NOT_EXPECTED }
     TooManyRequests:
       description: |
-        Limite de requisições excedido (C-04: login 5/min por e-mail + IP; cadastro 5/min por IP;
-        demais rotas 60/min por usuário).
+        Rate limit exceeded (C-04: login 5/min per email + IP; sign-up 5/min per IP;
+        other routes 60/min per user).
       headers:
         Retry-After:
-          description: Segundos até a próxima tentativa.
+          description: Seconds until the next attempt.
           schema: { type: integer, minimum: 1 }
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
-          example: { message: Muitas tentativas. Aguarde um minuto., code: TOO_MANY_REQUESTS }
+          example: { message: Too many attempts. Please wait a minute., code: TOO_MANY_REQUESTS }
 
   schemas:
     ErrorCode:
       type: string
       description: |
-        Códigos estáveis usados pelo front (nunca decida pelo texto da `message`).
-        401 `UNAUTHENTICATED`; 404 `NOT_FOUND` (inclusive recurso de outro usuário);
-        422 `VALIDATION_ERROR`, `INVALID_CREDENTIALS` e os cinco de marcação
+        Stable codes used by the front end (never decide by the `message` text).
+        401 `UNAUTHENTICATED`; 404 `NOT_FOUND` (including another user's resource);
+        422 `VALIDATION_ERROR`, `INVALID_CREDENTIALS` and the five logging ones
         (`INVALID_DATE`, `DATE_IN_FUTURE`, `DATE_OUT_OF_RANGE`, `HABIT_ARCHIVED`, `DAY_NOT_EXPECTED`);
         429 `TOO_MANY_REQUESTS`.
       enum:
@@ -440,11 +440,11 @@ components:
 
     Color:
       type: string
-      enum: [coral, mostarda, oliva, turquesa, azul, lilas]
+      enum: [coral, mustard, olive, teal, blue, lilac]
 
     Icon:
       type: string
-      enum: [agua, livro, corrida, meditacao, dormir, estudo, codigo, maca, musica, dinheiro, caminhada, coracao]
+      enum: [water, book, running, meditation, sleep, study, code, apple, music, money, walking, heart]
 
     Weekdays:
       type: array
@@ -547,16 +547,16 @@ components:
           type: string
           enum: [done, pending, not_expected, locked, future]
           description: |
-            `done` feito; `pending` esperado e não feito (editável);
-            `not_expected` fora da frequência; `locked` além da janela de 7 dias;
-            `future` ainda não chegou.
+            `done` completed; `pending` expected and not done (editable);
+            `not_expected` outside the schedule; `locked` beyond the 7-day window;
+            `future` has not arrived yet.
 
     WeekView:
       type: object
       required: [start, end, is_current_week, rows]
       properties:
-        start: { type: string, format: date, description: Segunda-feira }
-        end: { type: string, format: date, description: Domingo }
+        start: { type: string, format: date, description: Monday }
+        end: { type: string, format: date, description: Sunday }
         is_current_week: { type: boolean }
         rows:
           type: array
@@ -584,7 +584,7 @@ components:
           minimum: 0
           maximum: 1
           nullable: true
-          description: Nulo quando não houve dias esperados no período.
+          description: Null when there were no expected days in the period.
         total_done: { type: integer }
 
     Stats:

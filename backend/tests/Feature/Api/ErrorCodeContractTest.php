@@ -3,14 +3,14 @@
 use App\Enums\ErrorCode;
 use Symfony\Component\Yaml\Yaml;
 
-// Convenção C-14: api/openapi.yaml é a fonte da verdade. O enum do PHP não pode divergir dele.
+// Convention C-14: api/openapi.yaml is the source of truth. The PHP enum must not diverge from it.
 
-it('mantém o enum ErrorCode igual ao do contrato OpenAPI', function () {
-    // No repositório, o contrato fica em ../api em relação ao backend/.
-    $contrato = Yaml::parseFile(base_path('../api/openapi.yaml'));
+it('keeps the ErrorCode enum identical to the OpenAPI contract', function () {
+    // In the repository, the contract lives in ../api relative to backend/.
+    $contract = Yaml::parseFile(base_path('../api/openapi.yaml'));
 
-    $codigosDoContrato = $contrato['components']['schemas']['ErrorCode']['enum'];
-    $codigosDoCodigo = array_map(fn (ErrorCode $code) => $code->value, ErrorCode::cases());
+    $contractCodes = $contract['components']['schemas']['ErrorCode']['enum'];
+    $codeCodes = array_map(fn (ErrorCode $code) => $code->value, ErrorCode::cases());
 
-    expect($codigosDoCodigo)->toEqualCanonicalizing($codigosDoContrato);
+    expect($codeCodes)->toEqualCanonicalizing($contractCodes);
 });

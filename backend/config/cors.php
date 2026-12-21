@@ -25,7 +25,7 @@ return [
 
     'allowed_headers' => ['*'],
 
-    // Sem isto o navegador esconde o Retry-After de chamadas entre origens.
+    // Without this the browser hides Retry-After on cross-origin calls.
     'exposed_headers' => ['Retry-After'],
 
     'max_age' => 600,

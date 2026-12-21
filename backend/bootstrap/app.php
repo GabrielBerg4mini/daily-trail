@@ -19,40 +19,40 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/api/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // API pura: não existe página web de login para onde redirecionar quem não está autenticado.
-        // Retornar null faz o `auth` lançar AuthenticationException, que vira o 401 do contrato.
+        // Pure API: there is no web login page to redirect unauthenticated users to.
+        // Returning null makes `auth` throw AuthenticationException, which becomes the contract's 401.
         $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // Só as chamadas da API (/api/*) ou que pedem JSON usam o formato de erro do contrato.
+        // Only API calls (/api/*) or calls that ask for JSON use the contract's error format.
         $isApi = fn (Request $request): bool => $request->is('api/*') || $request->expectsJson();
 
         $exceptions->shouldRenderJsonWhen($isApi);
 
-        // Cada render() devolve null quando não é API, e o Laravel segue o caminho padrão.
+        // Each render() returns null when it is not an API call, and Laravel follows the default path.
         $exceptions->render(fn (AuthenticationException $e, Request $request) => $isApi($request)
-            ? ApiError::response(ErrorCode::Unauthenticated, 'Não autenticado.', 401)
+            ? ApiError::response(ErrorCode::Unauthenticated, 'Unauthenticated.', 401)
             : null);
 
-        // Também cobre ModelNotFoundException, que o Laravel converte em NotFoundHttpException.
+        // Also covers ModelNotFoundException, which Laravel converts into NotFoundHttpException.
         $exceptions->render(fn (NotFoundHttpException $e, Request $request) => $isApi($request)
-            ? ApiError::response(ErrorCode::NotFound, 'Recurso não encontrado.', 404)
+            ? ApiError::response(ErrorCode::NotFound, 'Resource not found.', 404)
             : null);
 
         $exceptions->render(fn (ValidationException $e, Request $request) => $isApi($request)
             ? ApiError::response(
                 ErrorCode::ValidationError,
-                'Os dados informados são inválidos.',
+                'The given data is invalid.',
                 422,
                 $e->errors(),
             )
             : null);
 
-        // Mantém os cabeçalhos da exceção (Retry-After e X-RateLimit-*).
+        // Keeps the exception headers (Retry-After and X-RateLimit-*).
         $exceptions->render(fn (TooManyRequestsHttpException $e, Request $request) => $isApi($request)
             ? ApiError::response(
                 ErrorCode::TooManyRequests,
-                'Muitas tentativas. Aguarde um minuto.',
+                'Too many attempts. Please wait a minute.',
                 429,
                 headers: $e->getHeaders(),
             )

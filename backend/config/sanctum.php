@@ -50,7 +50,7 @@ return [
     |
     */
 
-    'expiration' => 10080, // 7 dias, em minutos (convenção C-03)
+    'expiration' => 10080, // 7 days, in minutes (convention C-03)
 
     /*
     |--------------------------------------------------------------------------

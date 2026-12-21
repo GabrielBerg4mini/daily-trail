@@ -2,11 +2,11 @@ import { expectTypeOf } from 'vitest';
 
 import type { ApiError, Habit, LogResult, TodayView, User, WeekCell } from './api.types';
 
-// Estes testes são de TIPO: se o contrato (api/openapi.yaml) perder um `required`, deixar de
-// listar um código de erro ou mudar um campo, este arquivo deixa de compilar e `ng test` falha.
+// These are TYPE tests: if the contract (api/openapi.yaml) loses a `required`, stops listing an
+// error code or changes a field, this file stops compiling and `ng test` fails.
 
-describe('tipos gerados do contrato OpenAPI', () => {
-  it('campos obrigatórios das respostas não são opcionais', () => {
+describe('types generated from the OpenAPI contract', () => {
+  it('required response fields are not optional', () => {
     expectTypeOf<User['id']>().toEqualTypeOf<number>();
     expectTypeOf<Habit['id']>().toEqualTypeOf<number>();
     expectTypeOf<Habit['name']>().toEqualTypeOf<string>();
@@ -14,11 +14,11 @@ describe('tipos gerados do contrato OpenAPI', () => {
     expectTypeOf<TodayView['items']>().toBeArray();
   });
 
-  it('campos que podem ser nulos são "obrigatórios e nulos", e não ausentes', () => {
+  it('nullable fields are "required and null", not absent', () => {
     expectTypeOf<Habit['archived_at']>().toEqualTypeOf<string | null>();
   });
 
-  it('o código de erro é uma união fechada, e não string solta', () => {
+  it('the error code is a closed union, not a loose string', () => {
     expectTypeOf<ApiError['code']>().toEqualTypeOf<
       | 'UNAUTHENTICATED'
       | 'NOT_FOUND'
@@ -33,7 +33,7 @@ describe('tipos gerados do contrato OpenAPI', () => {
     >();
   });
 
-  it('o estado da célula da semana é uma união fechada', () => {
+  it('the week cell state is a closed union', () => {
     expectTypeOf<WeekCell['state']>().toEqualTypeOf<
       'done' | 'pending' | 'not_expected' | 'locked' | 'future'
     >();

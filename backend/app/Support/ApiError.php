@@ -6,13 +6,13 @@ use App\Enums\ErrorCode;
 use Illuminate\Http\JsonResponse;
 
 /**
- * Monta o corpo de erro padrão do contrato: { message, code, errors? }.
- * Único lugar que conhece esse formato; o resto do código só pede "um erro X".
+ * Builds the contract's standard error body: { message, code, errors? }.
+ * The only place that knows this format; the rest of the code just asks for "an X error".
  */
 final class ApiError
 {
     /**
-     * @param  array<string, list<string>>  $errors  erros por campo (só nos 422 de validação)
+     * @param  array<string, list<string>>  $errors  per-field errors (only on validation 422s)
      * @param  array<string, string>  $headers
      */
     public static function response(

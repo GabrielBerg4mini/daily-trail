@@ -15,10 +15,10 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    // A ordem importa: o auth anexa o token na ida; o error trata a resposta na volta.
+    // Order matters: auth attaches the token on the way out; error handles the response on the way back.
     provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
     { provide: API_BASE_URL, useValue: environment.apiUrl },
-    // NgRx: os slices (auth, habits, logs) entram por feature, com provideState/provideEffects.
+    // NgRx: slices (auth, habits, logs) are added per feature, with provideState/provideEffects.
     provideStore(),
     provideEffects(),
     provideStoreDevtools({ maxAge: 25, logOnly: !isDevMode() }),
