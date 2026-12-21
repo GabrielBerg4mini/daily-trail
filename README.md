@@ -37,7 +37,7 @@ Gerado dentro do container `app` (T-003, em andamento). Versões (travadas em `c
 docker compose up -d app web                      # API em http://localhost:8000/api/up
 docker compose run --rm app composer <comando>    # Composer dentro do container
 docker compose run --rm app php artisan <comando> # artisan dentro do container
-docker compose run --rm app vendor/bin/pest       # testes
+docker compose run --rm app vendor/bin/pest       # testes (inclui a comparação do enum ErrorCode com o contrato)
 docker compose run --rm app php -d pcov.enabled=1 vendor/bin/pest --coverage   # cobertura
 ```
 
@@ -53,6 +53,10 @@ docker compose run --rm front npx ng test --watch=false
 docker compose run --rm front npx ng lint
 docker compose run --rm front npx ng build
 ```
+
+Tipos da API: gerados do contrato com `docker compose run --rm front npm run api:types` (arquivo `src/app/shared/models/api.generated.ts`, versionado; apelidos em `api.types.ts`). O gerador (`openapi-typescript@7.13.0`) roda isolado via `npx` com versão fixa, porque ele ainda declara compatibilidade só com TypeScript 5 e o projeto usa o 6. Sempre que o `api/openapi.yaml` mudar, regenere e rode os testes: `api-types.spec.ts` falha se um campo obrigatório deixar de ser obrigatório.
+
+Cliente HTTP (`src/app/core/http/`): `authInterceptor` anexa o token Bearer só às chamadas da nossa API; `errorInterceptor` trata 401 (limpa a sessão e vai para `/entrar`), 429 (usa o `Retry-After`), 5xx e falta de conexão, sempre decidindo pelo `code` do contrato. As mensagens vão para o `NotificationService` (`core/notifications/`), que o toast do T-017 vai consumir.
 
 O lint proíbe `innerHTML`, `outerHTML`, `insertAdjacentHTML` e `bypassSecurityTrust*` (C-03): um XSS poderia ler o token do `localStorage`. O Tailwind fica em `src/tailwind.css` e o SCSS global em `src/styles.scss`.
 
