@@ -37,6 +37,18 @@ Defina como **CSS custom properties** (fonte única). O Tailwind lê esses valor
 
 > Valide os contrastes (texto AA 4.5:1, componentes 3:1) com uma ferramenta antes de fixar. Ajuste os hex se algum par falhar, e registre a decisão.
 
+**Decisão registrada (T-010, 2026-12-21).** Os contrastes passaram a ser verificados por teste automático (`frontend/src/styles/tokens.spec.ts`, lê `src/tailwind.css`). Com os valores originais, 7 pares falharam e foram ajustados:
+
+| Token | Tema | Antes | Depois | Motivo |
+|---|---|---|---|---|
+| `--color-primary` | claro | `#D9482B` | `#C93D20` | texto branco sobre o botão dava 4,28:1; agora 5,03:1 |
+| `--color-success` | escuro | `#2F7D4F` | `#66BB8A` | 3,6:1 sobre o fundo; agora 7,8:1 |
+| `--color-danger` | escuro | `#B3261E` | `#F2736A` | 2,8:1 sobre o fundo; agora 6,4:1 |
+| `--color-habit-blue-strong` | escuro | `#3659C9` | `#5878DC` | 2,7:1 sobre a superfície escura; agora 4,0:1 |
+| `--color-habit-lilac-strong` | escuro | `#7440B8` | `#9265D0` | 2,5:1 sobre a superfície escura; agora 3,9:1 |
+
+Os tokens vivem em um só arquivo, `frontend/src/tailwind.css`: valores claros no bloco `@theme static` do Tailwind v4 e as diferenças do escuro em `[data-theme='dark']`. Utilitários (`bg-surface`, `text-ink`, `rounded-md`, `shadow-card`, `font-display`...) e o SCSS BEM leem as mesmas variáveis. A paleta padrão do Tailwind foi desligada (`--color-*: initial`), então só as cores do design system existem. Os nomes de hábito em inglês (coral, mustard, olive, teal, blue, lilac) seguem o ADR-0013.
+
 ### Paleta de hábitos (6 cores)
 
 | Nome | Fundo suave | Cor forte |
@@ -94,6 +106,7 @@ Regras BEM:
 - Bloco: `habit-card`. Elemento: `habit-card__title`. Modificador: `habit-card--done`, `habit-card--habit-coral`.
 - Sem aninhar seletores além de 2 níveis no SCSS. Sem `@apply` em massa (no máximo em casos raros e comentados).
 - Um arquivo `.scss` por componente (`encapsulation` padrão do Angular, `ViewEncapsulation.Emulated`).
+- Exceção: componentes que são atributo de um elemento nativo (`button[app-button]`, `button[app-icon-button]`) usam `ViewEncapsulation.None`, porque o host *é* o `<button>` e a encapsulação emulada só estiliza o que está dentro do template. O prefixo BEM (`btn`, `icon-btn`) é o que isola os estilos.
 - Estados de interação por pseudo-classe/atributo (`:focus-visible`, `[aria-pressed="true"]`), não por classes extras quando possível.
 
 Exemplo de nomenclatura (só ilustrativo):

@@ -1,2 +1,97 @@
-/* Tailwind v4 entry point. The design system tokens come in here via @theme (T-010). */
+/*
+ * Single source of truth for the design system tokens (docs/02-design-system.md).
+ *
+ * Light values live in the Tailwind theme block below (the "static" option keeps every
+ * variable in the output even when no utility uses it, because the SCSS of the BEM
+ * components reads them with var(--...)). The dark theme only overrides what changes, via
+ * the data-theme attribute on the html element. Tailwind utilities (bg-bg, text-ink,
+ * rounded-md...) point to these same variables, so switching the theme changes everything.
+ */
 @import 'tailwindcss';
+
+@theme static {
+  /* Replace Tailwind's default palette, radii and shadows with the design system ones. */
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --font-*: initial;
+
+  --color-bg: #fbf6ec;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f3ecdd;
+  --color-ink: #2b2a33;
+  --color-ink-muted: #6a6575;
+  --color-border: #e7dfcf;
+  --color-primary: #c93d20;
+  --color-primary-ink: #ffffff;
+  --color-success: #2f7d4f;
+  --color-danger: #b3261e;
+  --color-focus: #2d5bff;
+
+  /* Habit palette: soft background and strong accent for each color */
+  --color-habit-coral-soft: #fde3dd;
+  --color-habit-coral-strong: #e2553f;
+  --color-habit-mustard-soft: #fbebc8;
+  --color-habit-mustard-strong: #b9791a;
+  --color-habit-olive-soft: #e1ecd2;
+  --color-habit-olive-strong: #4f7a2c;
+  --color-habit-teal-soft: #d4eeeb;
+  --color-habit-teal-strong: #1f7f78;
+  --color-habit-blue-soft: #dce5fb;
+  --color-habit-blue-strong: #3659c9;
+  --color-habit-lilac-soft: #e9def7;
+  --color-habit-lilac-strong: #7440b8;
+
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+
+  --text-display: 2.5rem;
+  --text-display--line-height: 2.75rem;
+  --text-h1: 1.75rem;
+  --text-h1--line-height: 2.125rem;
+  --text-h2: 1.375rem;
+  --text-h2--line-height: 1.75rem;
+
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-full: 999px;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 6%), 0 8px 24px rgb(0 0 0 / 8%);
+
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1100px;
+
+  --motion-fast: 150ms;
+  --motion-base: 250ms;
+}
+
+[data-theme='dark'] {
+  --color-bg: #16151a;
+  --color-surface: #211f27;
+  --color-surface-alt: #2a2832;
+  --color-ink: #f4efe6;
+  --color-ink-muted: #b1abbd;
+  --color-border: #38353f;
+  --color-primary: #ff7a5c;
+  --color-primary-ink: #1a0b07;
+  --color-success: #66bb8a;
+  --color-danger: #f2736a;
+  --color-habit-blue-strong: #5878dc;
+  --color-habit-lilac-strong: #9265d0;
+}
+
+html {
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+  }
+}

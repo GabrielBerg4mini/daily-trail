@@ -1,6 +1,5 @@
-/* Global SCSS styles. Design system components use SCSS with BEM (docs/02-design-system.md). */
+/* Global styles in SCSS. Design system components use SCSS with BEM (docs/02-design-system.md). */
 @use 'styles/fonts';
-@use 'styles/tokens';
 
 body {
   margin: 0;

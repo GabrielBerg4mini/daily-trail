@@ -1,0 +1,116 @@
+// BEM block `btn` (docs/02-design-system.md). Colors come only from the design tokens.
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    transform var(--motion-fast) ease;
+
+  &:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  // Sizes
+  &--md {
+    min-height: 44px;
+    padding: 0 20px;
+    font-size: 1rem;
+  }
+
+  &--sm {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 0.875rem;
+  }
+
+  // Variants
+  &--primary {
+    background: var(--color-primary);
+    color: var(--color-primary-ink);
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--color-primary) 88%, black);
+    }
+  }
+
+  &--secondary {
+    background: var(--color-surface);
+    border-color: var(--color-border);
+    color: var(--color-ink);
+
+    &:hover:not(:disabled) {
+      background: var(--color-surface-alt);
+    }
+  }
+
+  &--ghost {
+    background: transparent;
+    color: var(--color-ink);
+
+    &:hover:not(:disabled) {
+      background: var(--color-surface-alt);
+    }
+  }
+
+  // The primary-ink token is the text color on strong backgrounds in both themes.
+  &--danger {
+    background: var(--color-danger);
+    color: var(--color-primary-ink);
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--color-danger) 88%, black);
+    }
+  }
+
+  // Loading state
+  &--loading {
+    cursor: progress;
+  }
+
+  &__spinner {
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentcolor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: btn-spin 800ms linear infinite;
+  }
+}
+
+@keyframes btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Reduced motion: slower spinner (the feedback is still needed), no press movement.
+@media (prefers-reduced-motion: reduce) {
+  .btn__spinner {
+    animation-duration: 2.4s;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: none;
+  }
+}

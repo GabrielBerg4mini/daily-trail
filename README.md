@@ -62,7 +62,7 @@ O lint proíbe `innerHTML`, `outerHTML`, `insertAdjacentHTML` e `bypassSecurityT
 
 ### Storybook e tokens do design system
 
-Storybook 11.0.7 (`@storybook/angular`) com os addons `a11y`, `docs` e `themes`. Os tokens (cores claro/escuro, paleta de hábitos, raios, sombra, movimento) vivem em `src/styles/_tokens.scss` como CSS custom properties; o tema é o atributo `data-theme` no `<html>` (`light`/`dark`), o mesmo que o app usará. As fontes Fraunces e Nunito vêm do `@fontsource` (locais, sem CDN, em `src/styles/_fonts.scss`).
+Storybook 11.0.7 (`@storybook/angular`) com os addons `a11y`, `docs` e `themes`. Os tokens (cores claro/escuro, paleta de hábitos, raios, sombra, movimento) vivem em `src/tailwind.css` (tema do Tailwind v4 + diferenças do escuro) como CSS custom properties, lidas tanto pelos utilitários do Tailwind quanto pelo SCSS BEM; `src/styles/tokens.spec.ts` falha se algum par de cores perder o contraste WCAG AA; o tema é o atributo `data-theme` no `<html>` (`light`/`dark`), o mesmo que o app usará. As fontes Fraunces e Nunito vêm do `@fontsource` (locais, sem CDN, em `src/styles/_fonts.scss`).
 
 ```bash
 docker compose --profile tools up -d storybook   # http://localhost:6006 (botão "Theme" na barra alterna claro/escuro)
