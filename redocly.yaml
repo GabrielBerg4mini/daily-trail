@@ -1,0 +1,8 @@
+# Configuração do `redocly lint` (usada também no CI, T-067).
+extends:
+  - recommended
+
+rules:
+  # O contrato descreve só o ambiente local (HTTPS e implantação estão fora da v1, convenção C-08),
+  # então o servidor http://localhost:8000 é o correto e não deve ser trocado.
+  no-server-example.com: off

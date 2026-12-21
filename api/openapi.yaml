@@ -2,6 +2,9 @@ openapi: 3.0.3
 info:
   title: TrilhaDiária API
   version: 1.0.0
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
   description: |
     Contrato da API do TrilhaDiária. Fonte da verdade entre front e back.
     - Autenticação: token Bearer (Laravel Sanctum).
@@ -17,9 +20,13 @@ servers:
     description: Desenvolvimento local
 tags:
   - name: Auth
+    description: Cadastro, login, logout e consulta do usuário autenticado.
   - name: Hábitos
+    description: Criar, listar, editar, arquivar, desarquivar e excluir hábitos.
   - name: Marcações
+    description: Marcar e desmarcar um hábito em uma data (operações idempotentes, com janela de 7 dias).
   - name: Visões
+    description: Telas calculadas pelo servidor, que são Hoje, Semana e Estatísticas.
 
 security:
   - bearerAuth: []
