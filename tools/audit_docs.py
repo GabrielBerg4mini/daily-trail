@@ -42,7 +42,7 @@ def all_text_files():
     for base, dirs, files in os.walk(ROOT):
         dirs[:] = [d for d in dirs if d not in (".git", "node_modules", "__pycache__", "vendor")]
         if base == ROOT:
-            dirs[:] = [d for d in dirs if d not in ("backend", "frontend")]  # código; a auditoria é só dos docs
+            dirs[:] = [d for d in dirs if d not in ("backend", "frontend", "e2e")]  # código; a auditoria é só dos docs
         for fn in files:
             if fn.endswith((".md", ".html", ".py", ".yaml", ".yml")):
                 out.append(os.path.join(base, fn))

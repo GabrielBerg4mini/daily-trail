@@ -60,6 +60,21 @@ Cliente HTTP (`src/app/core/http/`): `authInterceptor` anexa o token Bearer só 
 
 O lint proíbe `innerHTML`, `outerHTML`, `insertAdjacentHTML` e `bypassSecurityTrust*` (C-03): um XSS poderia ler o token do `localStorage`. O Tailwind fica em `src/tailwind.css` e o SCSS global em `src/styles.scss`.
 
+## Estratégia de testes
+
+Camadas, da mais rápida para a mais completa. Cada ticket nasce com testes escritos **antes** do código (ver o histórico dos commits).
+
+| Camada | Ferramenta | O que prova | Comando |
+|---|---|---|---|
+| Back: unidade e API | Pest (MySQL real, banco `trilha_test`) | regras de negócio, formato de erro, CORS, limites | `docker compose run --rm app vendor/bin/pest` |
+| Front: unidade | Vitest (executor do Angular CLI) | reducers, effects, interceptors, tipos do contrato | `docker compose run --rm front npx ng test --watch=false` |
+| Ponta a ponta | Playwright (Chrome desktop e celular de 360 px) | o sistema inteiro, num navegador de verdade: CORS, cabeçalhos, erros, acessibilidade (axe) | `docker compose run --rm e2e` |
+| Estilo e segurança | Pint, ESLint, auditoria dos docs | padrões, `innerHTML` proibido, docs coerentes | `vendor/bin/pint --test`, `ng lint`, `python3 tools/audit_docs.py` |
+
+O Playwright roda em container (imagem oficial com os navegadores) na rede do host, para o navegador acessar `http://localhost:4200` e `:8000` como o seu. Suba o ambiente antes (`docker compose up -d`). A versão do pacote em `e2e/package.json` precisa ser igual à da imagem em `docker-compose.yml`. Relatório de falhas (print e trace): `e2e/playwright-report` e `e2e/test-results`.
+
+Regra do projeto: todo bug achado vira primeiro um teste que falha. Exemplo: o 401 sem `Accept: application/json` devolvia 500; o teste E2E pegou, o teste Pest foi escrito antes da correção.
+
 ## Convenções comuns
 
 Este projeto segue as convenções C-01 a C-14 de [`CONVENTIONS.md`](CONVENTIONS.md) (versões, testes, token, limites de taxa, desempenho, logs, CI, HTTPS, concorrência, busca, exclusão de conta, IDs, dinheiro e datas, contrato). O que mudou aqui por causa delas está em [`docs/adr/0001-adoption-of-common-conventions.md`](docs/adr/0001-adoption-of-common-conventions.md). As versões exatas das ferramentas são registradas no README do código, nos tickets T-002 a T-004.

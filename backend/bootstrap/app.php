@@ -19,7 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/api/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // API pura: não existe página web de login para onde redirecionar quem não está autenticado.
+        // Retornar null faz o `auth` lançar AuthenticationException, que vira o 401 do contrato.
+        $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Só as chamadas da API (/api/*) ou que pedem JSON usam o formato de erro do contrato.

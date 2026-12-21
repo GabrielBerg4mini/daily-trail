@@ -55,3 +55,21 @@ it('devolve 429 TOO_MANY_REQUESTS com o cabeçalho Retry-After', function () {
 it('não altera respostas fora de /api', function () {
     $this->get('/rota-web-inexistente')->assertNotFound();
 });
+
+it('devolve 401 no formato padrão mesmo sem o cabeçalho Accept: application/json', function () {
+    // Clientes como curl, proxies ou apps podem não pedir JSON. O Laravel tentaria redirecionar
+    // para uma página de login web que não existe nesta API (erro 500 "Route [login] not defined").
+    $this->get('/api/user')
+        ->assertUnauthorized()
+        ->assertExactJson([
+            'message' => 'Não autenticado.',
+            'code' => 'UNAUTHENTICATED',
+        ]);
+});
+
+it('devolve 401 no formato padrão para token inválido, sem o cabeçalho Accept', function () {
+    $this->withHeaders(['Authorization' => 'Bearer token-que-nao-existe'])
+        ->get('/api/user')
+        ->assertUnauthorized()
+        ->assertJsonPath('code', 'UNAUTHENTICATED');
+});
