@@ -49,12 +49,9 @@ services:
     depends_on:
       - app
 
-  # Front: Angular em modo de desenvolvimento.
-  # O profile "front" mantém o serviço desligado no `docker compose up` até o
-  # projeto Angular existir (a profile sai quando o frontend for criado).
+  # Front: Angular em modo de desenvolvimento (ng serve com recarga automática).
   front:
     image: node:22.24.0-alpine
-    profiles: ["front"]
     user: "${HOST_UID}:${HOST_GID}"
     working_dir: /app
     environment:

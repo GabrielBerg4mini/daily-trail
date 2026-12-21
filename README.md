@@ -43,7 +43,18 @@ docker compose run --rm app php -d pcov.enabled=1 vendor/bin/pest --coverage   #
 
 `tests/TestCase.php` aborta qualquer teste cujo banco não termine em `_test`, porque o `RefreshDatabase` apaga todas as tabelas.
 
-O front-end (`frontend/`) será gerado no T-004.
+### Front-end (`frontend/`)
+
+Gerado dentro do container `front` (T-004). Versões (travadas em `package-lock.json`): Angular 22.3.4 (standalone, **zoneless**, SCSS, `strict`), NgRx 22.0.1, Tailwind 4.3.5, TypeScript 6.0.3, angular-eslint 22.8.0. Testes: executor padrão do Angular CLI (C-02), que nesta versão é o **Vitest 5.1.2** com jsdom.
+
+```bash
+docker compose up -d front                       # http://localhost:4200 (ng serve, recarga automática)
+docker compose run --rm front npx ng test --watch=false
+docker compose run --rm front npx ng lint
+docker compose run --rm front npx ng build
+```
+
+O lint proíbe `innerHTML`, `outerHTML`, `insertAdjacentHTML` e `bypassSecurityTrust*` (C-03): um XSS poderia ler o token do `localStorage`. O Tailwind fica em `src/tailwind.css` e o SCSS global em `src/styles.scss`.
 
 ## Convenções comuns
 
