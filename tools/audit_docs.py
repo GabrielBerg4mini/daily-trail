@@ -40,7 +40,9 @@ def all_text_files():
     """Todos os .md, .html, .py e .yaml do projeto (PNG/SVG ficam de fora)."""
     out = []
     for base, dirs, files in os.walk(ROOT):
-        dirs[:] = [d for d in dirs if d not in (".git", "node_modules", "__pycache__")]
+        dirs[:] = [d for d in dirs if d not in (".git", "node_modules", "__pycache__", "vendor")]
+        if base == ROOT:
+            dirs[:] = [d for d in dirs if d not in ("backend", "frontend")]  # código; a auditoria é só dos docs
         for fn in files:
             if fn.endswith((".md", ".html", ".py", ".yaml", ".yml")):
                 out.append(os.path.join(base, fn))
@@ -503,7 +505,7 @@ def check_codes(enum):
     ok_prefix = ("APP_", "DB_", "MYSQL_")
     prob = []
     for f in all_text_files():
-        if os.path.basename(f) in ("audit_docs.py", "openapi.yaml") or f.endswith("0000-template.md"):
+        if os.path.basename(f) in ("audit_docs.py", "openapi.yaml", "docker-compose.yml") or f.endswith("0000-template.md"):
             continue
         txt = re.sub(r"```mermaid\nerDiagram.*?```", "", read(f), flags=re.S)  # nomes de entidades do DER
         for m in re.finditer(r"\b[A-Z]{2,}(?:_[A-Z]{2,})+\b", txt):

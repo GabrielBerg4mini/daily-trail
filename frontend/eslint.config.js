@@ -1,0 +1,81 @@
+// @ts-check
+const eslint = require('@eslint/js');
+const { defineConfig } = require('eslint/config');
+const tseslint = require('typescript-eslint');
+const angular = require('angular-eslint');
+
+module.exports = defineConfig([
+  {
+    files: ['**/*.ts'],
+    extends: [
+      eslint.configs.recommended,
+      tseslint.configs.recommended,
+      tseslint.configs.stylistic,
+      angular.configs.tsRecommended,
+    ],
+    processor: angular.processInlineTemplates,
+    rules: {
+      '@angular-eslint/directive-selector': [
+        'error',
+        {
+          type: 'attribute',
+          prefix: 'app',
+          style: 'camelCase',
+        },
+      ],
+      '@angular-eslint/component-selector': [
+        'error',
+        {
+          type: 'element',
+          prefix: 'app',
+          style: 'kebab-case',
+        },
+      ],
+
+      // Segurança (convenção C-03): um XSS consegue ler o token guardado em localStorage.
+      // Por isso é proibido injetar HTML ou desligar a sanitização do Angular.
+      'no-restricted-properties': [
+        'error',
+        ...[
+          'bypassSecurityTrustHtml',
+          'bypassSecurityTrustStyle',
+          'bypassSecurityTrustScript',
+          'bypassSecurityTrustUrl',
+          'bypassSecurityTrustResourceUrl',
+        ].map((property) => ({
+          property,
+          message: 'Proibido: desliga a sanitização do Angular (C-03).',
+        })),
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'AssignmentExpression[left.property.name=/^(innerHTML|outerHTML)$/]',
+          message: 'Proibido atribuir innerHTML/outerHTML (C-03). Use bindings e texto.',
+        },
+        {
+          selector: "CallExpression[callee.property.name='insertAdjacentHTML']",
+          message: 'Proibido insertAdjacentHTML (C-03).',
+        },
+      ],
+    },
+  },
+  {
+    files: ['**/*.html'],
+    extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
+    rules: {
+      // Segurança (C-03): nada de [innerHTML] nem innerHTML="..." nos templates.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'BoundAttribute[name=/^(innerHTML|outerHTML)$/]',
+          message: 'Proibido [innerHTML]/[outerHTML] (C-03).',
+        },
+        {
+          selector: 'TextAttribute[name=/^(innerHTML|outerHTML)$/]',
+          message: 'Proibido innerHTML/outerHTML (C-03).',
+        },
+      ],
+    },
+  },
+]);

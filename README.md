@@ -11,6 +11,51 @@ Projeto de treino fullstack. Objetivo: praticar Angular moderno (standalone, Sig
 | Banco | MySQL 8.x (tag fixa) |
 | Infra | Docker Compose (sem Sail): `nginx`, `php-fpm`, `mysql`, `node` (opcional) |
 
+## Ambiente de desenvolvimento (Docker)
+
+Tudo roda em containers, com versões fixas (C-01). Requisitos no seu computador: Docker e Docker Compose.
+
+| Serviço | Imagem / versão | Porta no host |
+|---|---|---|
+| `db` | `mysql:8.4.13` | 3307 |
+| `app` | build próprio sobre `php:8.4.29-fpm-bookworm` (Composer 2.9.8, pcov) | só rede interna (9000) |
+| `web` | `nginx:1.30.9-alpine` | 8000 |
+| `front` | `node:22.24.0-alpine` (profile `front`) | 4200 |
+
+Primeiro uso:
+
+```bash
+cp .env.example .env        # depois troque as senhas
+docker compose up -d db     # sobe o banco (cria também o banco de testes)
+```
+
+### Back-end (`backend/`)
+
+Gerado dentro do container `app` (T-003, em andamento). Versões (travadas em `composer.lock`): Laravel 13.48.0, Sanctum (token com expiração de 7 dias), Pest 4.7.8 sobre PHPUnit 12.5.33. Os testes rodam em um MySQL real, no banco `trilha_test`.
+
+```bash
+docker compose up -d app web                      # API em http://localhost:8000/api/up
+docker compose run --rm app composer <comando>    # Composer dentro do container
+docker compose run --rm app php artisan <comando> # artisan dentro do container
+docker compose run --rm app vendor/bin/pest       # testes
+docker compose run --rm app php -d pcov.enabled=1 vendor/bin/pest --coverage   # cobertura
+```
+
+`tests/TestCase.php` aborta qualquer teste cujo banco não termine em `_test`, porque o `RefreshDatabase` apaga todas as tabelas.
+
+### Front-end (`frontend/`)
+
+Gerado dentro do container `front` (T-004). Versões (travadas em `package-lock.json`): Angular 22.3.4 (standalone, **zoneless**, SCSS, `strict`), NgRx 22.0.1, Tailwind 4.3.5, TypeScript 6.0.3, angular-eslint 22.8.0. Testes: executor padrão do Angular CLI (C-02), que nesta versão é o **Vitest 5.1.2** com jsdom.
+
+```bash
+docker compose up -d front                       # http://localhost:4200 (ng serve, recarga automática)
+docker compose run --rm front npx ng test --watch=false
+docker compose run --rm front npx ng lint
+docker compose run --rm front npx ng build
+```
+
+O lint proíbe `innerHTML`, `outerHTML`, `insertAdjacentHTML` e `bypassSecurityTrust*` (C-03): um XSS poderia ler o token do `localStorage`. O Tailwind fica em `src/tailwind.css` e o SCSS global em `src/styles.scss`.
+
 ## Convenções comuns
 
 Este projeto segue as convenções C-01 a C-14 de [`CONVENTIONS.md`](CONVENTIONS.md) (versões, testes, token, limites de taxa, desempenho, logs, CI, HTTPS, concorrência, busca, exclusão de conta, IDs, dinheiro e datas, contrato). O que mudou aqui por causa delas está em [`docs/adr/0001-adoption-of-common-conventions.md`](docs/adr/0001-adoption-of-common-conventions.md). As versões exatas das ferramentas são registradas no README do código, nos tickets T-002 a T-004.
