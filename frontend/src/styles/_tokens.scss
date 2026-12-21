@@ -1,0 +1,68 @@
+/*
+ * Tokens do design system (docs/02-design-system.md) como CSS custom properties.
+ * Fonte única das cores: o tema escuro só sobrescreve o que muda.
+ * O Tailwind passa a ler estes valores no T-010 (@theme).
+ */
+:root,
+[data-theme='light'] {
+  --color-bg: #fbf6ec;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f3ecdd;
+  --color-ink: #2b2a33;
+  --color-ink-muted: #6a6575;
+  --color-border: #e7dfcf;
+  --color-primary: #d9482b;
+  --color-primary-ink: #ffffff;
+  --color-success: #2f7d4f;
+  --color-danger: #b3261e;
+  --color-focus: #2d5bff;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --color-bg: #16151a;
+  --color-surface: #211f27;
+  --color-surface-alt: #2a2832;
+  --color-ink: #f4efe6;
+  --color-ink-muted: #b1abbd;
+  --color-border: #38353f;
+  --color-primary: #ff7a5c;
+  --color-primary-ink: #1a0b07;
+  color-scheme: dark;
+}
+
+:root {
+  /* Paleta de hábitos: par suave/forte */
+  --habit-coral-soft: #fde3dd;
+  --habit-coral-strong: #e2553f;
+  --habit-mostarda-soft: #fbebc8;
+  --habit-mostarda-strong: #b9791a;
+  --habit-oliva-soft: #e1ecd2;
+  --habit-oliva-strong: #4f7a2c;
+  --habit-turquesa-soft: #d4eeeb;
+  --habit-turquesa-strong: #1f7f78;
+  --habit-azul-soft: #dce5fb;
+  --habit-azul-strong: #3659c9;
+  --habit-lilas-soft: #e9def7;
+  --habit-lilas-strong: #7440b8;
+
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-full: 999px;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 6%), 0 8px 24px rgb(0 0 0 / 8%);
+
+  --motion-fast: 150ms;
+  --motion-base: 250ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+  }
+}

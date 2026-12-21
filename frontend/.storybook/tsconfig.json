@@ -1,0 +1,7 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "types": [] },
+  "include": ["../src/**/*.stories.ts"],
+  "files": ["./preview.ts"],
+  "exclude": ["../src/**/*.spec.ts"]
+}

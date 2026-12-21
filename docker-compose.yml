@@ -66,6 +66,24 @@ services:
       - ./api:/api:ro
     command: sh -c "npm ci && npm start -- --host 0.0.0.0"
 
+  # Storybook (catálogo dos componentes do design system). Fora do `docker compose up`: rode com
+  #   docker compose --profile tools up storybook      -> http://localhost:6006
+  storybook:
+    image: node:22.24.0-alpine
+    profiles: ["tools"]
+    user: "${HOST_UID}:${HOST_GID}"
+    working_dir: /app
+    environment:
+      HOME: /tmp
+      STORYBOOK_DISABLE_TELEMETRY: "1"
+    ports:
+      - "127.0.0.1:${STORYBOOK_PORT_HOST:-6006}:6006"
+    volumes:
+      - ./frontend:/app
+      - ./api:/api:ro
+    # Sem `npm ci`: reaproveita o node_modules do serviço front (mesma pasta); dois `npm ci` juntos se atrapalham.
+    command: npm run storybook
+
   # Testes ponta a ponta (Playwright). Fora do `docker compose up`: rode com
   #   docker compose run --rm e2e
   # Usa a rede do host para o navegador acessar http://localhost:4200 e :8000 como o seu
