@@ -1,10 +1,12 @@
 // @ts-check
 const eslint = require('@eslint/js');
-const { defineConfig } = require('eslint/config');
+const { defineConfig, globalIgnores } = require('eslint/config');
 const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
 
 module.exports = defineConfig([
+  // Gerado por `npm run api:types` a partir do contrato; não se edita nem se revisa à mão.
+  globalIgnores(['src/app/shared/models/api.generated.ts']),
   {
     files: ['**/*.ts'],
     extends: [
