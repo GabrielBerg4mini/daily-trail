@@ -23,17 +23,17 @@ describe('errorInterceptor', () => {
   let notifications: NotificationService;
   const navigateByUrl = vi.fn();
 
-  /** Faz a chamada, responde com o erro e devolve o erro que o chamador recebe. */
-  function falhar(
+  /** Makes the call, responds with the error and returns the error the caller receives. */
+  function failWith(
     url: string,
     status: number,
     body: object | null = null,
     headers: Record<string, string> = {},
   ): HttpErrorResponse {
-    let recebido!: HttpErrorResponse;
-    http.get(url).subscribe({ error: (e: HttpErrorResponse) => (recebido = e) });
-    controller.expectOne(url).flush(body, { status, statusText: 'erro', headers });
-    return recebido;
+    let received!: HttpErrorResponse;
+    http.get(url).subscribe({ error: (e: HttpErrorResponse) => (received = e) });
+    controller.expectOne(url).flush(body, { status, statusText: 'error', headers });
+    return received;
   }
 
   beforeEach(() => {
@@ -55,44 +55,44 @@ describe('errorInterceptor', () => {
 
   afterEach(() => controller.verify());
 
-  describe('401 UNAUTHENTICATED (token ausente, revogado ou expirado)', () => {
-    it('limpa a sessão, avisa e leva para /entrar', () => {
+  describe('401 UNAUTHENTICATED (missing, revoked or expired token)', () => {
+    it('clears the session, notifies and redirects to /login', () => {
       tokens.set('abc123');
 
-      falhar(`${API}/habits`, 401, { message: 'Não autenticado.', code: 'UNAUTHENTICATED' });
+      failWith(`${API}/habits`, 401, { message: 'Unauthenticated.', code: 'UNAUTHENTICATED' });
 
       expect(tokens.get()).toBeNull();
-      expect(navigateByUrl).toHaveBeenCalledWith('/entrar');
+      expect(navigateByUrl).toHaveBeenCalledWith('/login');
       expect(notifications.items().map((n) => n.message)).toEqual([
-        'Sua sessão expirou. Entre novamente.',
+        'Your session has expired. Please sign in again.',
       ]);
     });
 
-    it('repassa o erro ao chamador (para o NgRx reverter a marcação otimista)', () => {
-      const erro = falhar(`${API}/habits`, 401, { message: 'x', code: 'UNAUTHENTICATED' });
+    it('passes the error on to the caller (so NgRx can roll back the optimistic update)', () => {
+      const error = failWith(`${API}/habits`, 401, { message: 'x', code: 'UNAUTHENTICATED' });
 
-      expect(erro.status).toBe(401);
+      expect(error.status).toBe(401);
     });
   });
 
-  it('422: não mexe na sessão nem avisa; repassa os erros de campo ao formulário', () => {
+  it('422: leaves the session alone and shows no notification; passes field errors to the form', () => {
     tokens.set('abc123');
 
-    const erro = falhar(`${API}/habits`, 422, {
-      message: 'Os dados informados são inválidos.',
+    const error = failWith(`${API}/habits`, 422, {
+      message: 'The given data is invalid.',
       code: 'VALIDATION_ERROR',
-      errors: { name: ['O nome deve ter entre 2 e 60 caracteres.'] },
+      errors: { name: ['The name must be between 2 and 60 characters.'] },
     });
 
-    expect(erro.error.errors.name).toHaveLength(1);
+    expect(error.error.errors.name).toHaveLength(1);
     expect(tokens.get()).toBe('abc123');
     expect(navigateByUrl).not.toHaveBeenCalled();
     expect(notifications.items()).toEqual([]);
   });
 
   describe('429 TOO_MANY_REQUESTS', () => {
-    it('mostra a espera indicada pelo Retry-After', () => {
-      falhar(
+    it('shows the wait given by Retry-After', () => {
+      failWith(
         `${API}/auth/login`,
         429,
         { message: 'x', code: 'TOO_MANY_REQUESTS' },
@@ -101,12 +101,12 @@ describe('errorInterceptor', () => {
 
       expect(notifications.items()[0]).toMatchObject({
         kind: 'error',
-        message: 'Muitas tentativas. Tente de novo em 30 segundos.',
+        message: 'Too many attempts. Please try again in 30 seconds.',
       });
     });
 
-    it('usa o singular quando falta 1 segundo', () => {
-      falhar(
+    it('uses the singular when 1 second is left', () => {
+      failWith(
         `${API}/auth/login`,
         429,
         { message: 'x', code: 'TOO_MANY_REQUESTS' },
@@ -114,58 +114,56 @@ describe('errorInterceptor', () => {
       );
 
       expect(notifications.items()[0].message).toBe(
-        'Muitas tentativas. Tente de novo em 1 segundo.',
+        'Too many attempts. Please try again in 1 second.',
       );
     });
 
-    it('tem mensagem genérica quando o Retry-After não vem', () => {
-      falhar(`${API}/auth/login`, 429, { message: 'x', code: 'TOO_MANY_REQUESTS' });
+    it('has a generic message when Retry-After is missing', () => {
+      failWith(`${API}/auth/login`, 429, { message: 'x', code: 'TOO_MANY_REQUESTS' });
 
-      expect(notifications.items()[0].message).toBe(
-        'Muitas tentativas. Tente de novo em instantes.',
-      );
+      expect(notifications.items()[0].message).toBe('Too many attempts. Please try again shortly.');
     });
   });
 
-  it('5xx: avisa que o servidor falhou', () => {
-    falhar(`${API}/today`, 500, { message: 'x' });
+  it('5xx: notifies that the server failed', () => {
+    failWith(`${API}/today`, 500, { message: 'x' });
 
     expect(notifications.items()[0]).toMatchObject({
       kind: 'error',
-      message: 'Algo deu errado no servidor. Tente novamente em instantes.',
+      message: 'Something went wrong on the server. Please try again shortly.',
     });
   });
 
-  it('sem conexão (status 0): avisa que o servidor não respondeu', () => {
+  it('no connection (status 0): notifies that the server did not respond', () => {
     http.get(`${API}/today`).subscribe({ error: () => undefined });
 
     controller.expectOne(`${API}/today`).error(new ProgressEvent('error'));
 
     expect(notifications.items()[0].message).toBe(
-      'Sem conexão com o servidor. Verifique a internet e tente de novo.',
+      'Unable to reach the server. Check your internet connection and try again.',
     );
   });
 
-  it('decide pelo `code` e não pelo texto da mensagem', () => {
+  it('decides by `code`, not by the message text', () => {
     tokens.set('abc123');
 
-    falhar(`${API}/habits`, 401, { message: 'qualquer texto diferente', code: 'UNAUTHENTICATED' });
+    failWith(`${API}/habits`, 401, { message: 'any different text', code: 'UNAUTHENTICATED' });
 
     expect(tokens.get()).toBeNull();
   });
 
-  it('404 e outros erros de regra ficam para a tela decidir', () => {
-    falhar(`${API}/habits/99`, 404, { message: 'Recurso não encontrado.', code: 'NOT_FOUND' });
+  it('404 and other business-rule errors are left for the screen to handle', () => {
+    failWith(`${API}/habits/99`, 404, { message: 'Resource not found.', code: 'NOT_FOUND' });
 
     expect(notifications.items()).toEqual([]);
     expect(navigateByUrl).not.toHaveBeenCalled();
   });
 
-  it('ignora erros de endereços que não são da nossa API', () => {
+  it('ignores errors from URLs that are not our API', () => {
     tokens.set('abc123');
 
-    falhar('https://terceiro.example/dados', 500);
-    falhar('https://terceiro.example/outro', 401);
+    failWith('https://third-party.example/data', 500);
+    failWith('https://third-party.example/other', 401);
 
     expect(notifications.items()).toEqual([]);
     expect(tokens.get()).toBe('abc123');

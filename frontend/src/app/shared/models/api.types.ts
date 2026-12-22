@@ -1,8 +1,8 @@
 import type { components } from './api.generated';
 
 /**
- * Apelidos legíveis para os tipos gerados do contrato (api/openapi.yaml).
- * Não escreva tipos de API à mão: regenere com `npm run api:types` e acrescente o apelido aqui.
+ * Readable aliases for the types generated from the contract (api/openapi.yaml).
+ * Do not hand-write API types: regenerate with `npm run api:types` and add the alias here.
  */
 type Schemas = components['schemas'];
 

@@ -14,7 +14,7 @@ services:
       - "127.0.0.1:${DB_PORT_HOST}:3306"
     volumes:
       - db_data:/var/lib/mysql
-      # Scripts que rodam só na primeira criação do volume (cria o banco de testes)
+      # Scripts that run only when the volume is first created (creates the test database)
       - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
@@ -33,13 +33,13 @@ services:
     restart: unless-stopped
     volumes:
       - ./backend:/var/www/html
-      # O contrato fica em ../api/ em relação ao backend, como no repositório (testes comparam com ele)
+      # The contract lives in ../api/ relative to the backend, as in the repository (tests compare against it)
       - ./api:/var/www/api:ro
     depends_on:
       db:
         condition: service_healthy
 
-  # Servidor HTTP: recebe a requisição e repassa ao PHP-FPM
+  # HTTP server: receives the request and hands it to PHP-FPM
   web:
     image: nginx:1.30.9-alpine
     restart: unless-stopped
@@ -51,7 +51,7 @@ services:
     depends_on:
       - app
 
-  # Front: Angular em modo de desenvolvimento (ng serve com recarga automática).
+  # Front end: Angular in development mode (ng serve with automatic reload).
   front:
     image: node:22.24.0-alpine
     user: "${HOST_UID}:${HOST_GID}"
@@ -62,15 +62,33 @@ services:
       - "127.0.0.1:${FRONT_PORT_HOST}:4200"
     volumes:
       - ./frontend:/app
-      # O contrato fica em ../api/ em relação ao frontend, como no repositório (geração de tipos)
+      # The contract lives in ../api/ relative to the frontend, as in the repository (type generation)
       - ./api:/api:ro
     command: sh -c "npm ci && npm start -- --host 0.0.0.0"
 
-  # Testes ponta a ponta (Playwright). Fora do `docker compose up`: rode com
+  # Storybook (catalog of the design system components). Outside `docker compose up`: run with
+  #   docker compose --profile tools up storybook      -> http://localhost:6006
+  storybook:
+    image: node:22.24.0-alpine
+    profiles: ["tools"]
+    user: "${HOST_UID}:${HOST_GID}"
+    working_dir: /app
+    environment:
+      HOME: /tmp
+      STORYBOOK_DISABLE_TELEMETRY: "1"
+    ports:
+      - "127.0.0.1:${STORYBOOK_PORT_HOST:-6006}:6006"
+    volumes:
+      - ./frontend:/app
+      - ./api:/api:ro
+    # No `npm ci`: reuses the node_modules of the front service (same folder); two `npm ci` runs at once interfere with each other.
+    command: npm run storybook
+
+  # End-to-end tests (Playwright). Outside `docker compose up`: run with
   #   docker compose run --rm e2e
-  # Usa a rede do host para o navegador acessar http://localhost:4200 e :8000 como o seu
-  # navegador (o CORS da API só libera a origem localhost:4200). A versão do pacote npm
-  # (e2e/package.json) precisa ser igual à da imagem, que traz os navegadores.
+  # Uses the host network so the browser reaches http://localhost:4200 and :8000 just like your
+  # browser (the API's CORS only allows the localhost:4200 origin). The npm package version
+  # (e2e/package.json) must match the image's, which ships the browsers.
   e2e:
     image: mcr.microsoft.com/playwright:v1.66.1-noble
     profiles: ["e2e"]

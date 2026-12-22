@@ -1,1 +1,9 @@
-/* Estilos globais em SCSS. Componentes do design system usam SCSS com BEM (docs/02-design-system.md). */
+/* Global styles in SCSS. Design system components use SCSS with BEM (docs/02-design-system.md). */
+@use 'styles/fonts';
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}

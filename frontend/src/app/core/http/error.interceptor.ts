@@ -10,10 +10,10 @@ import { API_BASE_URL } from './api-base-url.token';
 import { isApiUrl } from './is-api-url';
 
 /**
- * Trata os erros da API em um lugar só (doc 04, seção 4). O erro é sempre repassado ao chamador,
- * para o NgRx reverter a atualização otimista e os formulários mostrarem os erros de campo.
+ * Handles API errors in a single place (doc 04, section 4). The error is always passed on to the
+ * caller so NgRx can roll back the optimistic update and forms can show field errors.
  *
- * Decide pelo `code` do contrato, nunca pelo texto da `message` (RNF-05).
+ * Decides by the contract's `code`, never by the `message` text (RNF-05).
  */
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const baseUrl = inject(API_BASE_URL);
@@ -28,16 +28,18 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
         if (code === 'UNAUTHENTICATED' || error.status === 401) {
           tokens.clear();
-          notifications.error('Sua sessão expirou. Entre novamente.');
-          void router.navigateByUrl('/entrar');
+          notifications.error('Your session has expired. Please sign in again.');
+          void router.navigateByUrl('/login');
         } else if (code === 'TOO_MANY_REQUESTS' || error.status === 429) {
           notifications.error(tooManyRequestsMessage(retryAfterSeconds(error)));
         } else if (error.status === 0) {
-          notifications.error('Sem conexão com o servidor. Verifique a internet e tente de novo.');
+          notifications.error(
+            'Unable to reach the server. Check your internet connection and try again.',
+          );
         } else if (error.status >= 500) {
-          notifications.error('Algo deu errado no servidor. Tente novamente em instantes.');
+          notifications.error('Something went wrong on the server. Please try again shortly.');
         }
-        // 422 (campos) e demais erros de regra: a tela decide o que mostrar.
+        // 422 (fields) and other business-rule errors: the screen decides what to show.
       }
 
       return throwError(() => error);
@@ -47,8 +49,8 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
 function tooManyRequestsMessage(seconds: number | null): string {
   if (seconds === null) {
-    return 'Muitas tentativas. Tente de novo em instantes.';
+    return 'Too many attempts. Please try again shortly.';
   }
 
-  return `Muitas tentativas. Tente de novo em ${seconds} ${seconds === 1 ? 'segundo' : 'segundos'}.`;
+  return `Too many attempts. Please try again in ${seconds} ${seconds === 1 ? 'second' : 'seconds'}.`;
 }

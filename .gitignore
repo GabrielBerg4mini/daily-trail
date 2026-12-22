@@ -15,3 +15,4 @@ coverage/
 
 # backend/ e frontend/ têm o próprio .gitignore (gerado pelo Laravel e pelo Angular),
 # que cuida de vendor/, node_modules/, dist/ etc.
+storybook-static

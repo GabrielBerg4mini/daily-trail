@@ -118,7 +118,7 @@ Loading (skeleton), vazio (com chamada para ação), erro (mensagem + tentar de 
 - Dado credencial errada, quando login, então mensagem genérica (não revelar qual campo).
 - Dado 6 tentativas de login em 1 min com o mesmo e-mail e IP, então 429 `TOO_MANY_REQUESTS` com `Retry-After` e mensagem de espera.
 - Dado 6 cadastros em 1 min do mesmo IP, então 429 no sexto.
-- Dado token com mais de 7 dias ou revogado, então 401 `UNAUTHENTICATED` e o front volta para `/entrar`.
+- Dado token com mais de 7 dias ou revogado, então 401 `UNAUTHENTICATED` e o front volta para `/login`.
 
 **Criar hábito**
 - Nome vazio ou com 1 caractere → botão salvar desabilitado e mensagem de erro após tocar no campo.
@@ -129,7 +129,7 @@ Loading (skeleton), vazio (com chamada para ação), erro (mensagem + tentar de 
 - Tocar no card alterna o estado imediatamente; a API responde; em caso de erro volta ao estado anterior com toast "Não foi possível salvar".
 - Marcar duas vezes o mesmo dia (duas abas) não cria duplicata.
 - Data de 8 dias atrás → 422 `DATE_OUT_OF_RANGE` com mensagem; na UI a célula aparece bloqueada.
-- Falha de rede ou sessão expirada (401) no meio da marcação otimista → a UI reverte e mostra o toast; no caso do 401 a pessoa também volta para `/entrar` (ADR-0008).
+- Falha de rede ou sessão expirada (401) no meio da marcação otimista → a UI reverte e mostra o toast; no caso do 401 a pessoa também volta para `/login` (ADR-0008).
 
 **Semana**
 - Semana atual abre por padrão; seta "próxima" desabilitada na semana atual.

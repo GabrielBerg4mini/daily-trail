@@ -82,6 +82,28 @@
           "options": {
             "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
           }
+        },
+        "storybook": {
+          "builder": "@storybook/angular:start-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "browserTarget": "trilha-diaria:build:development",
+            "compodoc": false,
+            "sourceMap": false,
+            "port": 6006,
+            "host": "0.0.0.0",
+            "open": false
+          }
+        },
+        "build-storybook": {
+          "builder": "@storybook/angular:build-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "browserTarget": "trilha-diaria:build:development",
+            "compodoc": false,
+            "sourceMap": false,
+            "outputDir": "storybook-static"
+          }
         }
       }
     }

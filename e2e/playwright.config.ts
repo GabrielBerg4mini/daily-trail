@@ -11,16 +11,16 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: FRONT_URL,
-    // Evidência só quando algo falha: trace (linha do tempo navegável) e print.
+    // Evidence only when something fails: trace (navigable timeline) and screenshot.
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    // O container já isola o navegador; o sandbox do Chrome exige privilégios que ele não tem.
+    // The container already isolates the browser; Chrome's sandbox requires privileges it does not have.
     launchOptions: { args: ['--no-sandbox'] },
   },
   projects: [
-    // Google Chrome (Chromium) no desktop.
+    // Google Chrome (Chromium) on desktop.
     { name: 'chrome-desktop', use: { ...devices['Desktop Chrome'] } },
-    // Celular com a largura mínima do projeto (RNF-02: 360 px).
+    // Phone with the project's minimum width (RNF-02: 360 px).
     {
       name: 'chrome-mobile-360',
       use: { ...devices['Pixel 5'], viewport: { width: 360, height: 740 } },

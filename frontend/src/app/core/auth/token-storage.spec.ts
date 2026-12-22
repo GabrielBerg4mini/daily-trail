@@ -10,21 +10,21 @@ describe('TokenStorage', () => {
     storage = TestBed.inject(TokenStorage);
   });
 
-  it('começa sem token', () => {
+  it('starts without a token', () => {
     expect(storage.get()).toBeNull();
   });
 
-  it('guarda e devolve o token', () => {
+  it('stores and returns the token', () => {
     storage.set('abc123');
     expect(storage.get()).toBe('abc123');
   });
 
-  it('guarda o token no localStorage, para sobreviver ao recarregar a página (C-03)', () => {
+  it('stores the token in localStorage so it survives a page reload (C-03)', () => {
     storage.set('abc123');
     expect(localStorage.getItem('trilha.token')).toBe('abc123');
   });
 
-  it('esquece o token ao limpar (logout / sessão expirada)', () => {
+  it('forgets the token when cleared (logout / expired session)', () => {
     storage.set('abc123');
     storage.clear();
     expect(storage.get()).toBeNull();

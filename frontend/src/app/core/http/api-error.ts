@@ -3,8 +3,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import type { ApiError } from '../../shared/models/api.types';
 
 /**
- * Devolve o corpo de erro padrão do contrato (`{ message, code, errors? }`) ou `null` se a
- * resposta não seguir o formato (ex.: erro de rede, página de erro do nginx).
+ * Returns the contract's standard error body (`{ message, code, errors? }`), or `null` if the
+ * response does not follow that format (e.g. network error, nginx error page).
  */
 export function parseApiError(error: HttpErrorResponse): ApiError | null {
   const body: unknown = error.error;
@@ -21,7 +21,7 @@ export function parseApiError(error: HttpErrorResponse): ApiError | null {
   return null;
 }
 
-/** Segundos de espera indicados pelo cabeçalho `Retry-After` (429), ou `null` se ausente/inválido. */
+/** Seconds to wait given by the `Retry-After` header (429), or `null` if missing/invalid. */
 export function retryAfterSeconds(error: HttpErrorResponse): number | null {
   const seconds = Number.parseInt(error.headers.get('Retry-After') ?? '', 10);
 

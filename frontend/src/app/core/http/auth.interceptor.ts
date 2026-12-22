@@ -5,7 +5,7 @@ import { TokenStorage } from '../auth/token-storage';
 import { API_BASE_URL } from './api-base-url.token';
 import { isApiUrl } from './is-api-url';
 
-/** Anexa `Authorization: Bearer <token>` às chamadas da nossa API, e só a elas. */
+/** Attaches `Authorization: Bearer <token>` to calls to our API, and only to them. */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const token = inject(TokenStorage).get();
 

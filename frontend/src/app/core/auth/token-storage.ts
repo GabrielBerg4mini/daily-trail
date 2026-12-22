@@ -3,9 +3,9 @@ import { Injectable } from '@angular/core';
 const TOKEN_KEY = 'trilha.token';
 
 /**
- * Guarda o token Sanctum no localStorage para a sessão sobreviver ao recarregar a página (C-03).
- * Risco conhecido: um XSS consegue ler o token. Mitigações: lint contra innerHTML e
- * bypassSecurityTrust*, CSP e expiração de 7 dias.
+ * Stores the Sanctum token in localStorage so the session survives a page reload (C-03).
+ * Known risk: an XSS can read the token. Mitigations: lint rules against innerHTML and
+ * bypassSecurityTrust*, CSP and a 7-day expiry.
  */
 @Injectable({ providedIn: 'root' })
 export class TokenStorage {

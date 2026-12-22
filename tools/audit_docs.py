@@ -223,9 +223,9 @@ def checks_openapi():
     check("OpenAPI: 429 em todas as rotas e 401 nas autenticadas (C-04)", bad)
 
     desc = doc["info"]["description"]
-    ok = all(x in desc for x in ("7 dias", "10080", "5/min", "60/min"))
+    ok = all(x in desc for x in ("7 days", "10080", "5/min", "60/min"))
     check("OpenAPI: documenta expiração de 7 dias (C-03) e limites 5/5/60 (C-04)",
-          [] if ok else ["descrição sem 7 dias/10080/5/min/60/min"])
+          [] if ok else ["descrição sem 7 days/10080/5/min/60/min"])
     return doc, enum
 
 

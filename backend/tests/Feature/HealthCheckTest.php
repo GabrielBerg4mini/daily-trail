@@ -2,10 +2,10 @@
 
 use Illuminate\Support\Facades\DB;
 
-it('responde na rota de saúde da API', function () {
+it('responds on the API health route', function () {
     $this->get('/api/up')->assertOk();
 });
 
-it('roda os testes no banco de testes, e não no de desenvolvimento', function () {
+it('runs the tests on the test database, not the development one', function () {
     expect(DB::connection()->getDatabaseName())->toBe('trilha_test');
 });
