@@ -12,6 +12,7 @@ import { vi } from 'vitest';
 import { TokenStorage } from '../auth/token-storage';
 import { NotificationService } from '../notifications/notification.service';
 import { API_BASE_URL } from './api-base-url.token';
+import { parseApiError } from './api-error';
 import { errorInterceptor } from './error.interceptor';
 
 const API = 'http://api.test/api';
@@ -84,7 +85,8 @@ describe('errorInterceptor', () => {
       errors: { name: ['The name must be between 2 and 60 characters.'] },
     });
 
-    expect(error.error.errors.name).toHaveLength(1);
+    // parseApiError returns a typed ApiError, so no `any` leaks from error.error.
+    expect(parseApiError(error)?.errors?.['name']).toHaveLength(1);
     expect(tokens.get()).toBe('abc123');
     expect(navigateByUrl).not.toHaveBeenCalled();
     expect(notifications.items()).toEqual([]);
@@ -113,7 +115,7 @@ describe('errorInterceptor', () => {
         { 'Retry-After': '1' },
       );
 
-      expect(notifications.items()[0].message).toBe(
+      expect(notifications.items()[0]?.message).toBe(
         'Too many attempts. Please try again in 1 second.',
       );
     });
@@ -121,7 +123,9 @@ describe('errorInterceptor', () => {
     it('has a generic message when Retry-After is missing', () => {
       failWith(`${API}/auth/login`, 429, { message: 'x', code: 'TOO_MANY_REQUESTS' });
 
-      expect(notifications.items()[0].message).toBe('Too many attempts. Please try again shortly.');
+      expect(notifications.items()[0]?.message).toBe(
+        'Too many attempts. Please try again shortly.',
+      );
     });
   });
 
@@ -139,7 +143,7 @@ describe('errorInterceptor', () => {
 
     controller.expectOne(`${API}/today`).error(new ProgressEvent('error'));
 
-    expect(notifications.items()[0].message).toBe(
+    expect(notifications.items()[0]?.message).toBe(
       'Unable to reach the server. Check your internet connection and try again.',
     );
   });

@@ -31,6 +31,7 @@ Siglas: doc 01 = `docs/01-specification.md`; doc 04 = `docs/04-frontend-architec
 | Operador RxJS do effect de marcação em aberto (`concatMap` x `switchMap` x `exhaustMap`) | `groupBy(habitId + date)` com `concatMap` por grupo | doc 04 (seção 5), T-044, diagrama 03 | 0005 |
 | `weekdays` em JSON, streak sem materialização, paginação, retenção, exclusão de hábito | Decisões registradas e "Decisão registrada" nas perguntas dos diagramas | diagramas 01 a 05, SPEC | 0006 e 0011 |
 | M4 sem fonte de dados | Medida no servidor (logs JSON), ticket T-068; seed e script no T-069 | PRD, SPEC, doc 06 | 0012 |
+| Front sem regra escrita para snake_case ↔ camelCase e para tipagem forte | DTO gerado + mappers para modelos camelCase; `strict`, `noUncheckedIndexedAccess`, `strictTemplates` e lint com tipos | doc 04, `tsconfig.json`, ESLint | 0014 |
 | Mistura de português e inglês no código | Padronizado em inglês (código, contrato, mensagens da API e interface); prosa dos docs fica para depois | código, `api/openapi.yaml`, docs 02/04/05, SPEC | 0013 |
 | Seção "Questões em aberto" da SPEC listava inconsistências "sem corrigir aqui" | Reescrita: nenhuma questão em aberto; lacunas antigas com a resposta | SPEC | todos |
 
@@ -42,7 +43,7 @@ Só o **texto** de `docs/architecture/flows.py` foi alterado; o arquivo **não f
 
 ## Como revisar
 
-1. Leia os ADRs 0001 a 0012 (o 0013, inglês como idioma do projeto, já foi decidido por você) e mude o status de cada um para `aceita`, `rejeitada` ou `substituída`.
+1. Leia os ADRs 0001 a 0012 (o 0013, inglês como idioma do projeto, e o 0014, camada de dados e tipagem do front, já foram decididos por você) e mude o status de cada um para `aceita`, `rejeitada` ou `substituída`.
 2. Se rejeitar um, siga o item "Para reverter" do ADR e atualize os arquivos listados acima.
 3. Regra do projeto: mudança de contrato (campo, código, limite) entra primeiro no `api/openapi.yaml`.
 4. Depois de qualquer edição, rode `python3 tools/audit_docs.py` (e `python3 tools/audit_docs.py --totais` se mexer em tickets, horas ou sprints; cole as tabelas no doc 06 seção "Totais").

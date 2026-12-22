@@ -40,7 +40,9 @@ describe('Button', () => {
     fixture = TestBed.createComponent(HostComponent);
     host = fixture.componentInstance;
     await render();
-    button = fixture.nativeElement.querySelector('button');
+    const found = (fixture.nativeElement as HTMLElement).querySelector('button');
+    if (!found) throw new Error('The button was not rendered');
+    button = found;
   });
 
   it('is a native button with the label projected', () => {
