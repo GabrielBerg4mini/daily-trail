@@ -19,3 +19,5 @@ coverage/
 storybook-static
 
 LINKEDIN.md
+# Claude Code: local settings of each machine
+.claude/settings.local.json
