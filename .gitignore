@@ -1,5 +1,6 @@
-# Segredos: nunca versionar. O modelo sem segredos é o .env.example.
-.env
+# Segredos: nunca versionar nenhum .env (.env.local, .env.production...). O modelo sem segredos é o .env.example.
+.env*
+!.env.example
 
 # Editor e sistema
 .idea/
@@ -16,3 +17,5 @@ coverage/
 # backend/ e frontend/ têm o próprio .gitignore (gerado pelo Laravel e pelo Angular),
 # que cuida de vendor/, node_modules/, dist/ etc.
 storybook-static
+
+LINKEDIN.md
