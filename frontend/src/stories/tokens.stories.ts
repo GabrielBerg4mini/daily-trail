@@ -39,11 +39,11 @@ const HABIT_NAMES = ['coral', 'mustard', 'olive', 'teal', 'blue', 'lilac'];
           <li class="tokens__item">
             <span
               class="tokens__swatch"
-              [style.background]="'var(--habit-' + name + '-soft)'"
+              [style.background]="'var(--color-habit-' + name + '-soft)'"
             ></span>
             <span
               class="tokens__swatch"
-              [style.background]="'var(--habit-' + name + '-strong)'"
+              [style.background]="'var(--color-habit-' + name + '-strong)'"
             ></span>
             <code>{{ name }}</code>
           </li>

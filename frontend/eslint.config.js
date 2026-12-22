@@ -28,7 +28,8 @@ module.exports = defineConfig([
       '@angular-eslint/component-selector': [
         'error',
         {
-          type: 'element',
+          // `attribute` is allowed for wrappers of native elements, e.g. button[app-button].
+          type: ['element', 'attribute'],
           prefix: 'app',
           style: 'kebab-case',
         },
