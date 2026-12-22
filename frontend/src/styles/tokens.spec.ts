@@ -11,7 +11,8 @@ const css = readFileSync(join(process.cwd(), 'src/tailwind.css'), 'utf8');
 function declarations(block: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const match of block.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
-    out[match[1]] = match[2].trim();
+    const [, name, value] = match;
+    if (name !== undefined && value !== undefined) out[name] = value.trim();
   }
   return out;
 }
@@ -41,8 +42,15 @@ function luminance(hex: string): number {
 }
 
 function contrast(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
+  const [la, lb] = [luminance(a), luminance(b)];
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/** A missing token must fail the test with a clear message, not turn into `undefined`. */
+function token(tokens: Record<string, string>, name: string): string {
+  const value = tokens[name];
+  if (value === undefined) throw new Error(`Missing design token ${name}`);
+  return value;
 }
 
 const TEXT_PAIRS: [string, string][] = [
@@ -98,21 +106,21 @@ describe('design tokens', () => {
     ['dark', dark],
   ])('contrast in the %s theme (WCAG AA)', (_theme, tokens) => {
     it.each(TEXT_PAIRS)('text %s on %s is at least 4.5:1', (fg, bg) => {
-      const ratio = contrast(tokens[`--color-${fg}`], tokens[`--color-${bg}`]);
+      const ratio = contrast(token(tokens, `--color-${fg}`), token(tokens, `--color-${bg}`));
       expect(ratio, `${fg} on ${bg}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(4.5);
     });
 
     it.each(['bg', 'surface'])('focus ring on %s is at least 3:1', (bg) => {
-      const ratio = contrast(tokens['--color-focus'], tokens[`--color-${bg}`]);
+      const ratio = contrast(token(tokens, '--color-focus'), token(tokens, `--color-${bg}`));
       expect(ratio, `focus on ${bg}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(3);
     });
 
     it.each(HABITS)(
       'habit %s: strong color on its soft color and on the surface is at least 3:1',
       (habit) => {
-        const strong = tokens[`--color-habit-${habit}-strong`];
-        const onSoft = contrast(strong, tokens[`--color-habit-${habit}-soft`]);
-        const onSurface = contrast(strong, tokens['--color-surface']);
+        const strong = token(tokens, `--color-habit-${habit}-strong`);
+        const onSoft = contrast(strong, token(tokens, `--color-habit-${habit}-soft`));
+        const onSurface = contrast(strong, token(tokens, '--color-surface'));
         expect(onSoft, `${habit} on soft: ${onSoft.toFixed(2)}`).toBeGreaterThanOrEqual(3);
         expect(onSurface, `${habit} on surface: ${onSurface.toFixed(2)}`).toBeGreaterThanOrEqual(3);
       },

@@ -48,6 +48,7 @@ Gotchas that already cost time:
 - Common conventions C-01..C-14 are in `CONVENTIONS.md` (Sanctum token 7 days in localStorage; rate limits login 5/min per email+IP, register 5/min per IP, others 60/min per user; logs JSON; etc.).
 - **Design system** (`docs/02-design-system.md`): tokens live only in `frontend/src/tailwind.css` (light in `@theme static`, dark overrides in `[data-theme='dark']`). Design-system components use SCSS + BEM reading the tokens; pages use Tailwind utilities. Every new token pair must pass the contrast test.
 - Frontend: standalone, zoneless, signals; NgRx for state; folder layout per `docs/04-frontend-architecture.md`. Lint forbids `innerHTML` and `bypassSecurityTrust*` (C-03). Backend layout per `docs/05-backend-architecture.md`.
+- **Front data layer (ADR-0014)**: the API is snake_case, the front is camelCase. DTOs are only the generated types; components/store use camelCase domain models; explicit mappers (with tests) live in `data-access/`, the only place with `HttpClient`. If a DTO is already camelCase, alias it, no mapper. No `any` (type-aware lint `no-unsafe-*`), `noUncheckedIndexedAccess` and `strictTemplates` are on; border data is `unknown` and narrowed.
 - Versions are pinned (images, lockfiles, exact versions for Storybook/Playwright). The Playwright npm version must equal the Docker image version.
 - Backlog: `docs/06-backlog.md` (T-0xx). Done so far: T-001..T-006, T-010, T-011. Next: T-012 (`app-text-field`, ControlValueAccessor), then T-013+ and Auth (T-020..T-023). IDs are never renumbered (C-12).
 

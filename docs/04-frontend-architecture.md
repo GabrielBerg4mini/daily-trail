@@ -9,7 +9,7 @@
 - **RxJS** para fluxos assíncronos: HTTP, debounce, eventos, composição (`switchMap`, `exhaustMap`, `catchError`).
 - **NgRx** para estado de domínio compartilhado (auth, hábitos, marcações). Use `@ngrx/store` + `@ngrx/effects` + selectors (e `selectSignal` nos componentes).
 - `ChangeDetectionStrategy.OnPush` em todos os componentes; `@for` com `track`; `@if`/`@defer` quando fizer sentido.
-- Zoneless se a versão instalada estabilizar; senão, mantenha zone.js e Signals normalmente.
+- **Zoneless** (já configurado no projeto) com Signals; sem zone.js.
 
 ### Quando usar o quê (regra de bolso)
 
@@ -55,13 +55,13 @@ Dentro de cada feature: `data-access/` (serviços HTTP tipados), `store/` (actio
 | Rota | Guard | Página |
 |---|---|---|
 | `/login` | guest | Login |
-| `/cadastrar` | guest | Cadastro |
+| `/register` | guest | Cadastro |
 | `/` → `/today` | auth | redireciona |
 | `/today` | auth | Hoje |
 | `/week` | auth | Semana (`?start=YYYY-MM-DD`) |
 | `/habits` | auth | Lista (ativos/arquivados) |
-| `/habitos/novo`, `/habitos/:id/editar` | auth | Formulário |
-| `/estatisticas` | auth | Estatísticas |
+| `/habits/new`, `/habits/:id/edit` | auth | Formulário |
+| `/stats` | auth | Estatísticas |
 | `**` | — | Não encontrada |
 
 Query param da semana mantém a navegação reproduzível (recarregar mantém a semana).
@@ -70,7 +70,8 @@ Query param da semana mantém a navegação reproduzível (recarregar mantém a 
 
 - `authInterceptor` (funcional, `HttpInterceptorFn`): anexa `Authorization: Bearer`.
 - `errorInterceptor`: em 401 (token ausente, revogado ou expirado após 7 dias) limpa a sessão e redireciona para `/login`; em 422 repassa os erros de campo; em 429 mostra toast com a espera indicada por `Retry-After`; em 5xx dispara toast.
-- Tipos TypeScript dos DTOs **derivados do OpenAPI** (gere com `openapi-typescript` e revise). Não escreva tipos de API "de cabeça".
+- Tipos dos **DTOs derivados do OpenAPI** (`openapi-typescript`), em snake_case como o contrato. Não escreva tipos de API "de cabeça". Componentes, store e templates usam **modelos de domínio em camelCase**, ligados aos DTOs por **mappers** explícitos em `data-access/` (ADR-0014). Se o DTO já é camelCase, o modelo é só um apelido dele.
+- `HttpClient` só aparece em `data-access/`, que devolve modelos já mapeados.
 - URL base por `InjectionToken` e `environment`.
 - Decisões de UI por `code` do enum `ErrorCode` do OpenAPI, nunca pela `message`.
 
@@ -95,9 +96,9 @@ Decisões tomadas (registradas em ADR; reveja se discordar):
 
 ## 6. Formulários
 
-- Reactive Forms **tipados** (`FormGroup<{ nome: FormControl<string> ... }>`).
-- Validadores customizados: `minDiasSelecionados`, `senhasIguais` (nível do grupo).
-- Erros de servidor (422) mapeados nos controles via `setErrors({ server: msg })`.
+- Reactive Forms **tipados** e não nulos (`FormGroup<{ name: FormControl<string> ... }>`).
+- Validadores customizados: `minSelectedWeekdays`, `passwordsMatch` (nível do grupo).
+- Erros de servidor (422) mapeados nos controles via `setErrors({ server: msg })`; o mapper converte o nome do campo (`password_confirmation` → `passwordConfirmation`).
 
 ## 7. Testes
 
@@ -112,11 +113,18 @@ Centralize utilitários (`startOfWeek`, `isWithinLast7Days`, `toISODate`) em `sh
 ## 9. Armadilhas comuns (para revisar o que a IA gerar)
 
 - Assinatura de `Observable` sem `takeUntilDestroyed`/async pipe/`toSignal` (vazamento).
-- `any` em respostas HTTP.
+- `any` em respostas HTTP (o lint com checagem de tipos, `no-unsafe-*`, bloqueia; dado de borda é `unknown`).
 - Efeitos NgRx sem tratar erro (`catchError` dentro do `switchMap`, não fora).
 - Lógica de negócio (streak) duplicada no front: **a fonte da verdade é o back**; o front só exibe.
 
-## 10. Segurança do front (C-03)
+## 10. Tipagem forte (ADR-0014)
+
+- `tsconfig.json`: `strict`, `noUncheckedIndexedAccess` e `strictTemplates` explícitos; índice de array/mapa devolve `T | undefined`.
+- ESLint `recommendedTypeChecked`: `any` e `no-unsafe-*` são erro.
+- Valores do contrato como uniões de literais; formulários tipados; nunca `as` para "fazer passar".
+- `get<Dto>()` não valida em runtime (aceito na v1; validação de resposta é evolução P2).
+
+## 11. Segurança do front (C-03)
 
 - Nunca usar `innerHTML` com dado do usuário nem `bypassSecurityTrust*`; o lint do T-004 bloqueia.
 - Token só no `localStorage`; nunca em URL, log ou estado persistido além da chave do token.
