@@ -106,7 +106,7 @@ Este projeto segue as convenções C-01 a C-14 de [`CONVENTIONS.md`](CONVENTIONS
 | `api/openapi.yaml` | Contrato da API (fonte da verdade entre front e back) |
 | `docs/diagrams/` | Diagramas Mermaid e a tabela de inconsistências resolvidas |
 | `docs/architecture/flows.py` | Texto dos mapas de fluxo (PNG/SVG em `docs/architecture/flows/`) |
-| `docs/adr/` | Decisões (ADRs 0001 a 0013; 0001 a 0012 com status "proposta" e o 0013 "aceita", todos com como reverter) |
+| `docs/adr/` | Decisões (ADRs 0001 a 0014; 0001 a 0012 com status "proposta" e o 0013 e o 0014 "aceita", todos com como reverter) |
 | `docs/CORRECTIONS.md` | Registro das correções documentais e da auditoria final |
 | `docs/retrospective.md` | Modelo para preencher a cada sprint (horas reais, erros da IA) |
 | `tools/audit_docs.py` | Auditoria cruzada dos documentos: `python3 tools/audit_docs.py` |
