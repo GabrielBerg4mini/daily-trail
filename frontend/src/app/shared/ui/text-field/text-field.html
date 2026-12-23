@@ -1,0 +1,50 @@
+<div class="field" [class.field--error]="!!error()" [class.field--disabled]="isDisabled()">
+  <label class="field__label" [attr.for]="inputId">{{ label() }}</label>
+
+  <div class="field__control">
+    <input
+      class="field__input"
+      [id]="inputId"
+      [type]="inputType()"
+      [value]="value()"
+      [placeholder]="placeholder()"
+      [attr.autocomplete]="autocomplete()"
+      [disabled]="isDisabled()"
+      [attr.aria-invalid]="error() ? 'true' : null"
+      [attr.aria-describedby]="describedBy()"
+      (input)="handleInput($event)"
+      (blur)="handleBlur()"
+    />
+
+    @if (isPassword()) {
+      <button
+        app-icon-button
+        class="field__toggle"
+        size="sm"
+        [label]="revealed() ? 'Hide password' : 'Show password'"
+        [disabled]="isDisabled()"
+        (click)="toggleReveal()"
+      >
+        @if (revealed()) {
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 8.5 4 9.5 6a14 14 0 0 1-2.6 3.4M6.6 6.7A14 14 0 0 0 2.5 12c1 2 4.5 6 9.5 6a9.7 9.7 0 0 0 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"
+            />
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2.5 12C3.5 10 7 6 12 6s8.5 4 9.5 6c-1 2-4.5 6-9.5 6s-8.5-4-9.5-6z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        }
+      </button>
+    }
+  </div>
+
+  @if (hint()) {
+    <p class="field__hint" [id]="hintId">{{ hint() }}</p>
+  }
+  @if (error()) {
+    <p class="field__error" [id]="errorId" role="alert">{{ error() }}</p>
+  }
+</div>

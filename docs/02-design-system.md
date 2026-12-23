@@ -16,6 +16,7 @@ Defina como **CSS custom properties** (fonte única). O Tailwind lê esses valor
 | `--color-ink` | `#2B2A33` | texto principal |
 | `--color-ink-muted` | `#6A6575` | texto secundário |
 | `--color-border` | `#E7DFCF` | bordas |
+| `--color-border-strong` | `#857F8F` | borda de campos de formulário (3:1, WCAG 1.4.11); no escuro `#857F92` |
 | `--color-primary` | `#D9482B` | botões principais, links |
 | `--color-primary-ink` | `#FFFFFF` | texto sobre primary |
 | `--color-success` | `#2F7D4F` | feedback positivo |

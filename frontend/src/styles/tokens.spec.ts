@@ -78,6 +78,7 @@ describe('design tokens', () => {
       'ink',
       'ink-muted',
       'border',
+      'border-strong',
       'primary',
       'primary-ink',
       'success',
@@ -109,6 +110,17 @@ describe('design tokens', () => {
       const ratio = contrast(token(tokens, `--color-${fg}`), token(tokens, `--color-${bg}`));
       expect(ratio, `${fg} on ${bg}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(4.5);
     });
+
+    it.each(['bg', 'surface', 'surface-alt'])(
+      'form control border (border-strong) on %s is at least 3:1',
+      (bg) => {
+        const ratio = contrast(
+          token(tokens, '--color-border-strong'),
+          token(tokens, `--color-${bg}`),
+        );
+        expect(ratio, `border-strong on ${bg}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(3);
+      },
+    );
 
     it.each(['bg', 'surface'])('focus ring on %s is at least 3:1', (bg) => {
       const ratio = contrast(token(tokens, '--color-focus'), token(tokens, `--color-${bg}`));

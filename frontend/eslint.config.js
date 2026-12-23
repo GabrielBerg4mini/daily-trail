@@ -21,6 +21,9 @@ module.exports = defineConfig([
     },
     processor: angular.processInlineTemplates,
     rules: {
+      // Angular's Validators.required/email are static methods meant to be passed as values.
+      // Static ones are safe; instance methods still lose `this` when detached, so keep checking those.
+      '@typescript-eslint/unbound-method': ['error', { ignoreStatic: true }],
       '@angular-eslint/directive-selector': [
         'error',
         {
