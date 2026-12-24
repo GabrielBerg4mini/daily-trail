@@ -1,0 +1,146 @@
+// BEM block `habit-card`. Colors come only from the design tokens.
+.habit-card {
+  --habit-soft: var(--color-habit-coral-soft);
+  --habit-strong: var(--color-habit-coral-strong);
+
+  box-sizing: border-box;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  font-family: var(--font-body);
+  transition: background-color var(--motion-fast) ease;
+
+  &--habit-coral {
+    --habit-soft: var(--color-habit-coral-soft);
+    --habit-strong: var(--color-habit-coral-strong);
+  }
+
+  &--habit-mustard {
+    --habit-soft: var(--color-habit-mustard-soft);
+    --habit-strong: var(--color-habit-mustard-strong);
+  }
+
+  &--habit-olive {
+    --habit-soft: var(--color-habit-olive-soft);
+    --habit-strong: var(--color-habit-olive-strong);
+  }
+
+  &--habit-teal {
+    --habit-soft: var(--color-habit-teal-soft);
+    --habit-strong: var(--color-habit-teal-strong);
+  }
+
+  &--habit-blue {
+    --habit-soft: var(--color-habit-blue-soft);
+    --habit-strong: var(--color-habit-blue-strong);
+  }
+
+  &--habit-lilac {
+    --habit-soft: var(--color-habit-lilac-soft);
+    --habit-strong: var(--color-habit-lilac-strong);
+  }
+
+  &__main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 64px;
+    padding: 12px 16px;
+    box-sizing: border-box;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: var(--color-ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 3px solid var(--color-focus);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  &__check {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    box-sizing: border-box;
+    border: 2px solid var(--habit-strong);
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: transparent;
+    transition:
+      background-color var(--motion-fast) ease,
+      color var(--motion-fast) ease;
+  }
+
+  &__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    background: var(--habit-soft);
+    color: var(--habit-strong);
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__title {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  &__meta {
+    font-size: 0.875rem;
+    color: var(--color-ink-muted);
+  }
+
+  &__error {
+    margin: 0;
+    padding: 0 16px 12px 58px;
+    font-size: 0.875rem;
+    color: var(--color-danger);
+  }
+
+  &--done &__check {
+    background: var(--habit-strong);
+    color: var(--color-habit-ink);
+  }
+
+  &--done &__title {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+  }
+
+  &--archived {
+    opacity: 0.7;
+    background: var(--color-surface-alt);
+  }
+
+  &--saving &__check {
+    opacity: 0.6;
+  }
+
+  &--error {
+    border-color: var(--color-danger);
+  }
+}
