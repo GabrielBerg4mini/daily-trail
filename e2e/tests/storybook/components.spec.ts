@@ -20,6 +20,17 @@ const BUTTON_STORIES = [
   'components-icon-button--disabled',
 ];
 
+const TEXT_FIELD_STORIES = [
+  'components-text-field--empty',
+  'components-text-field--filled',
+  'components-text-field--with-hint',
+  'components-text-field--with-error',
+  'components-text-field--disabled',
+  'components-text-field--password',
+  'components-text-field--password-with-error',
+  'components-text-field--with-validation',
+];
+
 // T-010: "Switching the theme changes all colors", now through Tailwind utilities and components.
 test.describe('tokens reach Tailwind utilities and components', () => {
   test('the primary button uses the primary token in each theme', async ({ page }) => {
@@ -88,6 +99,84 @@ test.describe('buttons', () => {
         await page.goto(story(id, theme));
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
         await expect(page.getByRole('button').first()).toBeVisible();
+
+        const result = await new AxeBuilder({ page })
+          .include('#storybook-root')
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+          .analyze();
+
+        expect(result.violations).toEqual([]);
+      });
+    }
+  }
+});
+
+test.describe('text field', () => {
+  test('the label focuses the input and keyboard focus shows a visible ring', async ({ page }) => {
+    await page.goto(story('components-text-field--empty'));
+    const input = page.getByLabel('Email');
+    await expect(input).toBeVisible();
+
+    await page.getByText('Email', { exact: true }).click();
+    await expect(input).toBeFocused();
+
+    const control = page.locator('.field__control');
+    await expect(control).toHaveCSS('outline-style', 'solid');
+    await expect(control).toHaveCSS('outline-width', '3px');
+    await expect(control).toHaveCSS('outline-color', 'rgb(45, 91, 255)');
+  });
+
+  test('the border uses the strong border token and the error turns it to danger', async ({ page }) => {
+    await page.goto(story('components-text-field--empty'));
+    await expect(page.locator('.field__control')).toHaveCSS('border-top-color', 'rgb(133, 127, 143)');
+
+    await page.goto(story('components-text-field--with-error'));
+    await expect(page.locator('.field__control')).toHaveCSS('border-top-color', 'rgb(179, 38, 30)');
+    await expect(page.getByRole('alert')).toHaveText('Enter a valid email');
+    await expect(page.getByLabel('Email')).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  test('the input has a 44 px touch target', async ({ page }) => {
+    await page.goto(story('components-text-field--empty'));
+    const box = await page.getByLabel('Email').boundingBox();
+
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+  });
+
+  test('the password toggle reveals and hides the characters', async ({ page }) => {
+    await page.goto(story('components-text-field--password'));
+    const input = page.getByLabel('Password', { exact: true });
+    await expect(input).toHaveAttribute('type', 'password');
+
+    await page.getByRole('button', { name: 'Show password' }).click();
+    await expect(input).toHaveAttribute('type', 'text');
+    await expect(input).toHaveValue('my-secret-pass');
+
+    await page.getByRole('button', { name: 'Hide password' }).click();
+    await expect(input).toHaveAttribute('type', 'password');
+  });
+
+  test('Reactive Forms validation shows the error only after the field is touched', async ({ page }) => {
+    await page.goto(story('components-text-field--with-validation'));
+    const input = page.getByLabel('Email');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+
+    await input.fill('not-an-email');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+
+    await input.blur();
+    await expect(page.getByRole('alert')).toHaveText('Enter a valid email');
+
+    await input.fill('ana@example.com');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  });
+
+  for (const theme of ['light', 'dark']) {
+    for (const id of TEXT_FIELD_STORIES) {
+      test(`${id} has no WCAG 2.1 A/AA violations in the ${theme} theme`, async ({ page }) => {
+        await page.goto(story(id, theme));
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        await expect(page.getByRole('textbox').or(page.locator('input')).first()).toBeVisible();
 
         const result = await new AxeBuilder({ page })
           .include('#storybook-root')

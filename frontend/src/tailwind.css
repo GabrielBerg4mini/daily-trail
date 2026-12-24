@@ -22,6 +22,8 @@
   --color-ink: #2b2a33;
   --color-ink-muted: #6a6575;
   --color-border: #e7dfcf;
+  /* Boundary of form controls: needs 3:1 against the surfaces (WCAG 1.4.11); --color-border is decorative. */
+  --color-border-strong: #857f8f;
   --color-primary: #c93d20;
   --color-primary-ink: #ffffff;
   --color-success: #2f7d4f;
@@ -73,6 +75,7 @@
   --color-ink: #f4efe6;
   --color-ink-muted: #b1abbd;
   --color-border: #38353f;
+  --color-border-strong: #857f92;
   --color-primary: #ff7a5c;
   --color-primary-ink: #1a0b07;
   --color-success: #66bb8a;
