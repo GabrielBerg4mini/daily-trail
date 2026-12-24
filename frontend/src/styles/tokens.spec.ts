@@ -123,6 +123,16 @@ describe('design tokens', () => {
       },
     );
 
+    it.each(['primary', 'success'])(
+      'the progress ring arc (%s) is at least 3:1 on bg and surface',
+      (arc) => {
+        for (const bg of ['bg', 'surface']) {
+          const ratio = contrast(token(tokens, `--color-${arc}`), token(tokens, `--color-${bg}`));
+          expect(ratio, `${arc} on ${bg}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(3);
+        }
+      },
+    );
+
     it.each(['bg', 'surface'])('focus ring on %s is at least 3:1', (bg) => {
       const ratio = contrast(token(tokens, '--color-focus'), token(tokens, `--color-${bg}`));
       expect(ratio, `focus on ${bg}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(3);

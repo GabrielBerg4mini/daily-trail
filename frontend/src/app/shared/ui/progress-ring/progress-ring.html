@@ -1,0 +1,33 @@
+<div
+  [class]="classes()"
+  role="progressbar"
+  aria-label="Daily progress"
+  aria-valuemin="0"
+  [attr.aria-valuemax]="max()"
+  [attr.aria-valuenow]="value()"
+  [attr.aria-valuetext]="valueText()"
+>
+  <svg class="progress-ring__svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+    <circle
+      class="progress-ring__track"
+      cx="50"
+      cy="50"
+      [attr.r]="radius"
+      fill="none"
+      stroke-width="10"
+    />
+    <circle
+      class="progress-ring__value"
+      cx="50"
+      cy="50"
+      [attr.r]="radius"
+      fill="none"
+      stroke-width="10"
+      stroke-linecap="round"
+      transform="rotate(-90 50 50)"
+      [attr.stroke-dasharray]="circumference"
+      [attr.stroke-dashoffset]="offset()"
+    />
+  </svg>
+  <span class="progress-ring__label" aria-hidden="true">{{ value() }}/{{ max() }}</span>
+</div>
