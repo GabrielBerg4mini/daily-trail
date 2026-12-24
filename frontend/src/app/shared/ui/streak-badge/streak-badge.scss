@@ -1,0 +1,41 @@
+// BEM block `streak-badge`. Colors come only from the design tokens.
+.streak-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+
+  &__flame {
+    flex: none;
+    fill: currentcolor;
+  }
+
+  // `surface-alt` and `ink` swap with the theme. The habit `*-soft` tokens do NOT (they stay
+  // light in dark mode), so light text on them would be 1:1: axe caught it.
+  background: var(--color-surface-alt);
+
+  &--none {
+    color: var(--color-ink-muted);
+  }
+
+  &--active {
+    color: var(--color-ink);
+  }
+
+  &--active &__flame {
+    fill: var(--color-habit-mustard-strong);
+  }
+
+  // Not color alone: the border is the extra cue for a long streak.
+  &--milestone {
+    border-color: var(--color-habit-mustard-strong);
+  }
+}

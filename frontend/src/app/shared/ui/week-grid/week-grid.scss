@@ -1,0 +1,144 @@
+// BEM block `week-grid`. Colors come only from the design tokens.
+.week-grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: var(--font-body);
+  color: var(--color-ink);
+
+  &__day {
+    padding: 4px 0 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-ink-muted);
+    text-align: center;
+    border-bottom: 3px solid transparent;
+
+    &--today {
+      color: var(--color-ink);
+      border-bottom-color: var(--color-ink);
+    }
+  }
+
+  // Completes the visible "Mon" into "Monday" for assistive technology. It must stay inline:
+  // a positioned (blockified) span makes the accessible name "Mon day" with a space.
+  &__rest {
+    font-size: 0;
+    line-height: 0;
+  }
+
+  &__habit {
+    --habit-soft: var(--color-habit-coral-soft);
+    --habit-strong: var(--color-habit-coral-strong);
+
+    &--habit-coral {
+      --habit-soft: var(--color-habit-coral-soft);
+      --habit-strong: var(--color-habit-coral-strong);
+    }
+
+    &--habit-mustard {
+      --habit-soft: var(--color-habit-mustard-soft);
+      --habit-strong: var(--color-habit-mustard-strong);
+    }
+
+    &--habit-olive {
+      --habit-soft: var(--color-habit-olive-soft);
+      --habit-strong: var(--color-habit-olive-strong);
+    }
+
+    &--habit-teal {
+      --habit-soft: var(--color-habit-teal-soft);
+      --habit-strong: var(--color-habit-teal-strong);
+    }
+
+    &--habit-blue {
+      --habit-soft: var(--color-habit-blue-soft);
+      --habit-strong: var(--color-habit-blue-strong);
+    }
+
+    &--habit-lilac {
+      --habit-soft: var(--color-habit-lilac-soft);
+      --habit-strong: var(--color-habit-lilac-strong);
+    }
+  }
+
+  &__name {
+    padding: 14px 0 6px;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  // No horizontal padding: at 360 px every pixel counts to keep the 44 px touch target.
+  &__cell {
+    padding: 2px 0;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  &__check,
+  &__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 44px;
+    height: 44px;
+    padding: 0;
+    box-sizing: border-box;
+    border-radius: var(--radius-sm);
+  }
+
+  &__check {
+    border: 2px solid var(--color-border-strong);
+    background: var(--color-surface);
+    color: transparent;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-fast) ease,
+      color var(--motion-fast) ease;
+
+    &:focus-visible {
+      outline: 3px solid var(--color-focus);
+      outline-offset: 2px;
+    }
+  }
+
+  &__cell--done &__check {
+    border-color: var(--habit-strong);
+    background: var(--habit-strong);
+    color: var(--color-habit-ink);
+  }
+
+  &__mark {
+    color: var(--color-ink-muted);
+  }
+
+  &__cell--not-expected &__mark,
+  &__cell--locked &__mark {
+    background: var(--color-surface-alt);
+  }
+
+  &__cell--future &__mark {
+    border: 2px dashed var(--color-border);
+  }
+
+  // Today: a ring around the cell (outline stays reserved for keyboard focus).
+  &__cell--today &__check,
+  &__cell--today &__mark {
+    box-shadow:
+      0 0 0 2px var(--color-surface),
+      0 0 0 4px var(--color-ink);
+  }
+
+  // Read only by assistive technology.
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
