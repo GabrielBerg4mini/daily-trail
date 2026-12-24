@@ -1,0 +1,62 @@
+// BEM block `color-picker`. Colors come only from the design tokens.
+.color-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  &__option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    box-sizing: border-box;
+    border: 3px solid transparent;
+    border-radius: var(--radius-full);
+    // The check is the non-color cue for "selected" (WCAG 1.4.1).
+    color: transparent;
+    cursor: pointer;
+    transition: border-color var(--motion-fast) ease;
+
+    &--coral {
+      background: var(--color-habit-coral-strong);
+    }
+
+    &--mustard {
+      background: var(--color-habit-mustard-strong);
+    }
+
+    &--olive {
+      background: var(--color-habit-olive-strong);
+    }
+
+    &--teal {
+      background: var(--color-habit-teal-strong);
+    }
+
+    &--blue {
+      background: var(--color-habit-blue-strong);
+    }
+
+    &--lilac {
+      background: var(--color-habit-lilac-strong);
+    }
+
+    &[aria-checked='true'] {
+      border-color: var(--color-ink);
+      box-shadow: inset 0 0 0 2px var(--color-surface);
+      color: var(--color-habit-ink);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--color-focus);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}

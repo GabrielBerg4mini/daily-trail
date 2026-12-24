@@ -1,0 +1,35 @@
+<div
+  class="color-picker"
+  role="radiogroup"
+  [attr.aria-label]="label()"
+  (focusout)="handleFocusOut($event)"
+>
+  @for (color of options; track color; let i = $index) {
+    <button
+      type="button"
+      role="radio"
+      [class]="'color-picker__option color-picker__option--' + color"
+      [attr.aria-checked]="value() === color"
+      [attr.aria-label]="optionName(color)"
+      [tabindex]="tabIndexFor(color)"
+      [disabled]="isDisabled()"
+      (click)="select(color)"
+      (keydown)="handleKeydown($event, i)"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="3"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M5 12.5l4.5 4.5L19 7.5" />
+      </svg>
+    </button>
+  }
+</div>

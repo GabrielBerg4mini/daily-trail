@@ -1,0 +1,30 @@
+<div class="weekday-picker">
+  <div
+    class="weekday-picker__days"
+    role="group"
+    [attr.aria-label]="label()"
+    [attr.aria-invalid]="showError() ? 'true' : null"
+    [attr.aria-describedby]="showError() ? errorId : null"
+    (focusout)="handleFocusOut($event)"
+  >
+    @for (day of days; track day.iso; let i = $index) {
+      <button
+        type="button"
+        class="weekday-picker__day"
+        [attr.aria-pressed]="isPressed(day.iso)"
+        [tabindex]="tabStop() === i ? 0 : -1"
+        [disabled]="isDisabled()"
+        (click)="toggle(day.iso, i)"
+        (keydown)="handleKeydown($event, i)"
+      >
+        <span class="weekday-picker__short">{{ day.short }}</span><span
+          class="weekday-picker__rest"
+          >{{ day.rest }}</span
+        >
+      </button>
+    }
+  </div>
+  @if (showError()) {
+    <p class="weekday-picker__error" role="alert" [id]="errorId">Select at least one day</p>
+  }
+</div>
