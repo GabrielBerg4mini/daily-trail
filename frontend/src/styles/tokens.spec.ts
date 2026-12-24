@@ -128,13 +128,16 @@ describe('design tokens', () => {
       expect(ratio, `focus on ${bg}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(3);
     });
 
-    it.each(HABITS)('habit %s: the check mark (habit-ink) on the strong color is at least 3:1', (habit) => {
-      const ratio = contrast(
-        token(tokens, '--color-habit-ink'),
-        token(tokens, `--color-habit-${habit}-strong`),
-      );
-      expect(ratio, `habit-ink on ${habit}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(3);
-    });
+    it.each(HABITS)(
+      'habit %s: the check mark (habit-ink) on the strong color is at least 3:1',
+      (habit) => {
+        const ratio = contrast(
+          token(tokens, '--color-habit-ink'),
+          token(tokens, `--color-habit-${habit}-strong`),
+        );
+        expect(ratio, `habit-ink on ${habit}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(3);
+      },
+    );
 
     it.each(HABITS)(
       'habit %s: strong color on its soft color and on the surface is at least 3:1',
