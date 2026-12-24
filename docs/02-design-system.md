@@ -108,6 +108,7 @@ Regras BEM:
 - Bloco: `habit-card`. Elemento: `habit-card__title`. Modificador: `habit-card--done`, `habit-card--habit-coral`.
 - Sem aninhar seletores além de 2 níveis no SCSS. Sem `@apply` em massa (no máximo em casos raros e comentados).
 - Um arquivo `.scss` por componente (`encapsulation` padrão do Angular, `ViewEncapsulation.Emulated`).
+- Exceção: `app-progress-ring` também usa `ViewEncapsulation.None` (prefixo BEM `progress-ring`). O arco anima com `transition` em `stroke-dashoffset` usando `--motion-base`, que os tokens zeram sob `prefers-reduced-motion`; o E2E emula a preferência. Cores do arco (`primary`, `success`) têm teste de 3:1 em `tokens.spec.ts`.
 - Exceção: `app-habit-card` também usa `ViewEncapsulation.None` (o prefixo BEM `habit-card` isola). A cor do hábito entra por modificador (`habit-card--habit-<cor>`) que define `--habit-soft`/`--habit-strong` a partir dos tokens.
 - Exceção: componentes que são atributo de um elemento nativo (`button[app-button]`, `button[app-icon-button]`) usam `ViewEncapsulation.None`, porque o host *é* o `<button>` e a encapsulação emulada só estiliza o que está dentro do template. O prefixo BEM (`btn`, `icon-btn`) é o que isola os estilos.
 - Estados de interação por pseudo-classe/atributo (`:focus-visible`, `[aria-pressed="true"]`), não por classes extras quando possível.

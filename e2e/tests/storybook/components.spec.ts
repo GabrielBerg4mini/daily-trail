@@ -42,6 +42,15 @@ const HABIT_CARD_STORIES = [
   'components-habit-card--all-icons',
 ];
 
+const PROGRESS_RING_STORIES = [
+  'components-progress-ring--partial',
+  'components-progress-ring--empty',
+  'components-progress-ring--complete',
+  'components-progress-ring--no-habits',
+  'components-progress-ring--small',
+  'components-progress-ring--large',
+];
+
 // T-010: "Switching the theme changes all colors", now through Tailwind utilities and components.
 test.describe('tokens reach Tailwind utilities and components', () => {
   test('the primary button uses the primary token in each theme', async ({ page }) => {
@@ -264,6 +273,66 @@ test.describe('habit card', () => {
         await page.goto(story(id, theme));
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
         await expect(page.getByRole('checkbox').first()).toBeVisible();
+
+        const result = await new AxeBuilder({ page })
+          .include('#storybook-root')
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+          .analyze();
+
+        expect(result.violations).toEqual([]);
+      });
+    }
+  }
+});
+
+test.describe('progress ring', () => {
+  test('exposes the progress to assistive technology', async ({ page }) => {
+    await page.goto(story('components-progress-ring--partial'));
+    const ring = page.getByRole('progressbar', { name: 'Daily progress' });
+
+    await expect(ring).toHaveAttribute('aria-valuenow', '3');
+    await expect(ring).toHaveAttribute('aria-valuetext', '3 of 5 habits done');
+    await expect(ring).toContainText('3/5');
+  });
+
+  test('the arc is primary while in progress and success when complete, per theme', async ({ page }) => {
+    await page.goto(story('components-progress-ring--partial', 'light'));
+    await expect(page.locator('.progress-ring__value')).toHaveCSS('stroke', 'rgb(201, 61, 32)');
+
+    await page.goto(story('components-progress-ring--complete', 'light'));
+    await expect(page.locator('.progress-ring__value')).toHaveCSS('stroke', 'rgb(47, 125, 79)');
+
+    await page.goto(story('components-progress-ring--partial', 'dark'));
+    await expect(page.locator('.progress-ring__value')).toHaveCSS('stroke', 'rgb(255, 122, 92)');
+  });
+
+  test('the arc animates in 250 ms by default', async ({ page }) => {
+    await page.goto(story('components-progress-ring--partial'));
+
+    await expect(page.locator('.progress-ring__value')).toHaveCSS('transition-duration', '0.25s, 0.25s');
+  });
+
+  test('prefers-reduced-motion turns the animation off', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(story('components-progress-ring--partial'));
+
+    await expect(page.locator('.progress-ring__value')).toHaveCSS('transition-duration', '0s, 0s');
+  });
+
+  test('the size modifiers change the box', async ({ page }) => {
+    await page.goto(story('components-progress-ring--small'));
+    expect((await page.getByRole('progressbar').boundingBox())?.width).toBe(64);
+
+    await page.goto(story('components-progress-ring--large'));
+    expect((await page.getByRole('progressbar').boundingBox())?.width).toBe(220);
+  });
+
+  for (const theme of ['light', 'dark']) {
+    for (const id of PROGRESS_RING_STORIES) {
+      test(`${id} has no WCAG 2.1 A/AA violations in the ${theme} theme`, async ({ page }) => {
+        await page.goto(story(id, theme));
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        await expect(page.getByRole('progressbar')).toBeVisible();
 
         const result = await new AxeBuilder({ page })
           .include('#storybook-root')
