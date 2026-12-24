@@ -44,6 +44,9 @@
   --color-habit-lilac-soft: #e9def7;
   --color-habit-lilac-strong: #7440b8;
 
+  /* Check mark on the strong habit color */
+  --color-habit-ink: #ffffff;
+
   --font-display: 'Fraunces', Georgia, serif;
   --font-body: 'Nunito', system-ui, sans-serif;
 

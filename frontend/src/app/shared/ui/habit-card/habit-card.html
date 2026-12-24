@@ -1,0 +1,38 @@
+<div [class]="classes()">
+  <button
+    type="button"
+    role="checkbox"
+    class="habit-card__main"
+    [attr.aria-checked]="done()"
+    [attr.aria-busy]="saving() ? 'true' : null"
+    [attr.aria-describedby]="error() ? errorId : null"
+    [disabled]="archived()"
+    (click)="toggle()"
+  >
+    <span class="habit-card__check" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        width="16"
+        height="16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="3"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        focusable="false"
+      >
+        <path d="M5 12.5l4.5 4.5L19 7.5" />
+      </svg>
+    </span>
+    <span class="habit-card__icon"><app-icon [name]="icon()" /></span>
+    <span class="habit-card__text">
+      <span class="habit-card__title">{{ name() }}</span>
+      @if (meta(); as text) {
+        <span class="habit-card__meta">{{ text }}</span>
+      }
+    </span>
+  </button>
+  @if (error(); as message) {
+    <p class="habit-card__error" role="alert" [id]="errorId">{{ message }}</p>
+  }
+</div>

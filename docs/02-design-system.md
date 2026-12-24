@@ -17,6 +17,7 @@ Defina como **CSS custom properties** (fonte única). O Tailwind lê esses valor
 | `--color-ink-muted` | `#6A6575` | texto secundário |
 | `--color-border` | `#E7DFCF` | bordas |
 | `--color-border-strong` | `#857F8F` | borda de campos de formulário (3:1, WCAG 1.4.11); no escuro `#857F92` |
+| `--color-habit-ink` | `#FFFFFF` | check do `habit-card` sobre a cor forte do hábito (3:1 nas 6 cores, nos dois temas; testado em `tokens.spec.ts`) |
 | `--color-primary` | `#D9482B` | botões principais, links |
 | `--color-primary-ink` | `#FFFFFF` | texto sobre primary |
 | `--color-success` | `#2F7D4F` | feedback positivo |
@@ -107,6 +108,7 @@ Regras BEM:
 - Bloco: `habit-card`. Elemento: `habit-card__title`. Modificador: `habit-card--done`, `habit-card--habit-coral`.
 - Sem aninhar seletores além de 2 níveis no SCSS. Sem `@apply` em massa (no máximo em casos raros e comentados).
 - Um arquivo `.scss` por componente (`encapsulation` padrão do Angular, `ViewEncapsulation.Emulated`).
+- Exceção: `app-habit-card` também usa `ViewEncapsulation.None` (o prefixo BEM `habit-card` isola). A cor do hábito entra por modificador (`habit-card--habit-<cor>`) que define `--habit-soft`/`--habit-strong` a partir dos tokens.
 - Exceção: componentes que são atributo de um elemento nativo (`button[app-button]`, `button[app-icon-button]`) usam `ViewEncapsulation.None`, porque o host *é* o `<button>` e a encapsulação emulada só estiliza o que está dentro do template. O prefixo BEM (`btn`, `icon-btn`) é o que isola os estilos.
 - Estados de interação por pseudo-classe/atributo (`:focus-visible`, `[aria-pressed="true"]`), não por classes extras quando possível.
 

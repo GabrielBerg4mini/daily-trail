@@ -31,6 +31,17 @@ const TEXT_FIELD_STORIES = [
   'components-text-field--with-validation',
 ];
 
+const HABIT_CARD_STORIES = [
+  'components-habit-card--pending',
+  'components-habit-card--done',
+  'components-habit-card--no-streak',
+  'components-habit-card--archived',
+  'components-habit-card--saving',
+  'components-habit-card--with-error',
+  'components-habit-card--all-colors',
+  'components-habit-card--all-icons',
+];
+
 // T-010: "Switching the theme changes all colors", now through Tailwind utilities and components.
 test.describe('tokens reach Tailwind utilities and components', () => {
   test('the primary button uses the primary token in each theme', async ({ page }) => {
@@ -177,6 +188,82 @@ test.describe('text field', () => {
         await page.goto(story(id, theme));
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
         await expect(page.getByRole('textbox').or(page.locator('input')).first()).toBeVisible();
+
+        const result = await new AxeBuilder({ page })
+          .include('#storybook-root')
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+          .analyze();
+
+        expect(result.violations).toEqual([]);
+      });
+    }
+  }
+});
+
+test.describe('habit card', () => {
+  test('Space and Enter toggle the checkbox with the real keyboard', async ({ page }) => {
+    await page.goto(story('components-habit-card--pending'));
+    const checkbox = page.getByRole('checkbox', { name: /Drink water/ });
+    await expect(checkbox).toHaveAttribute('aria-checked', 'false');
+
+    await page.keyboard.press('Tab');
+    await expect(checkbox).toBeFocused();
+
+    await page.keyboard.press('Space');
+    await expect(checkbox).toHaveAttribute('aria-checked', 'true');
+
+    await page.keyboard.press('Enter');
+    await expect(checkbox).toHaveAttribute('aria-checked', 'false');
+  });
+
+  test('keyboard focus shows a visible ring with the focus color', async ({ page }) => {
+    await page.goto(story('components-habit-card--pending'));
+    const checkbox = page.getByRole('checkbox');
+    await expect(checkbox).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(checkbox).toBeFocused();
+    await expect(checkbox).toHaveCSS('outline-style', 'solid');
+    await expect(checkbox).toHaveCSS('outline-width', '3px');
+    await expect(checkbox).toHaveCSS('outline-color', 'rgb(45, 91, 255)');
+  });
+
+  test('the touch target is at least 44 px', async ({ page }) => {
+    await page.goto(story('components-habit-card--pending'));
+    const box = await page.getByRole('checkbox').boundingBox();
+
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+  });
+
+  test('the done check fills with the habit strong color and the ink token', async ({ page }) => {
+    await page.goto(story('components-habit-card--done'));
+    const check = page.locator('.habit-card__check');
+
+    await expect(check).toHaveCSS('background-color', 'rgb(226, 85, 63)'); // habit-coral-strong
+    await expect(check).toHaveCSS('color', 'rgb(255, 255, 255)'); // habit-ink
+  });
+
+  test('the archived card is read-only', async ({ page }) => {
+    await page.goto(story('components-habit-card--archived'));
+    const checkbox = page.getByRole('checkbox');
+
+    await expect(checkbox).toBeDisabled();
+    await expect(checkbox).toContainText('Archived');
+  });
+
+  test('the error is an alert linked to the checkbox', async ({ page }) => {
+    await page.goto(story('components-habit-card--with-error'));
+
+    await expect(page.getByRole('alert')).toHaveText('Could not save. Tap to try again.');
+    await expect(page.getByRole('checkbox')).toHaveAccessibleDescription('Could not save. Tap to try again.');
+  });
+
+  for (const theme of ['light', 'dark']) {
+    for (const id of HABIT_CARD_STORIES) {
+      test(`${id} has no WCAG 2.1 A/AA violations in the ${theme} theme`, async ({ page }) => {
+        await page.goto(story(id, theme));
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        await expect(page.getByRole('checkbox').first()).toBeVisible();
 
         const result = await new AxeBuilder({ page })
           .include('#storybook-root')
