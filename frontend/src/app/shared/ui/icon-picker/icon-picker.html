@@ -1,0 +1,22 @@
+<div
+  class="icon-picker"
+  role="radiogroup"
+  [attr.aria-label]="label()"
+  (focusout)="handleFocusOut($event)"
+>
+  @for (icon of options; track icon; let i = $index) {
+    <button
+      type="button"
+      role="radio"
+      class="icon-picker__option"
+      [attr.aria-checked]="value() === icon"
+      [attr.aria-label]="optionName(icon)"
+      [tabindex]="tabIndexFor(icon)"
+      [disabled]="isDisabled()"
+      (click)="select(icon)"
+      (keydown)="handleKeydown($event, i)"
+    >
+      <app-icon [name]="icon" />
+    </button>
+  }
+</div>

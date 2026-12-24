@@ -1,0 +1,57 @@
+// BEM block `weekday-picker`. Colors come only from the design tokens.
+.weekday-picker {
+  font-family: var(--font-body);
+
+  &__days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__day {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    box-sizing: border-box;
+    border: 2px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-fast) ease,
+      border-color var(--motion-fast) ease;
+
+    &[aria-pressed='true'] {
+      border-color: var(--color-primary);
+      background: var(--color-primary);
+      color: var(--color-primary-ink);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--color-focus);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  // Completes the visible "Mon" into "Monday" for assistive technology. It must stay inline:
+  // a positioned (blockified) span makes the accessible name "Mon day" with a space.
+  &__rest {
+    font-size: 0;
+    line-height: 0;
+  }
+
+  &__error {
+    margin: 8px 0 0;
+    font-size: 0.875rem;
+    color: var(--color-danger);
+  }
+}
