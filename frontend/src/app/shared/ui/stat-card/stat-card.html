@@ -1,0 +1,14 @@
+<div [class]="classes()" [attr.aria-busy]="loading() ? 'true' : null">
+  <span class="stat-card__label">{{ label() }}</span>
+  <b class="stat-card__value">
+    @if (loading()) {
+      <span class="stat-card__skeleton" aria-hidden="true"></span>
+      <span class="stat-card__sr">Loading</span>
+    } @else if (empty()) {
+      <span aria-hidden="true">—</span>
+      <span class="stat-card__sr">No data</span>
+    } @else {
+      {{ value() }}
+    }
+  </b>
+</div>

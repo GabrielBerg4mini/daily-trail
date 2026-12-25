@@ -64,6 +64,27 @@ const PICKER_STORIES = [
   'components-weekday-picker--disabled',
 ];
 
+const STAT_STORIES = [
+  'components-streak-badge--default',
+  'components-streak-badge--no-streak',
+  'components-streak-badge--one-day',
+  'components-streak-badge--milestone',
+  'components-streak-badge--hundred',
+  'components-streak-badge--all-values',
+  'components-stat-card--with-value',
+  'components-stat-card--text',
+  'components-stat-card--percentage',
+  'components-stat-card--zero',
+  'components-stat-card--no-data',
+  'components-stat-card--loading',
+  'components-stat-card--row',
+  'components-week-grid--current-week',
+  'components-week-grid--no-today',
+  'components-week-grid--with-locked-days',
+  'components-week-grid--one-habit',
+  'components-week-grid--no-habits',
+];
+
 // T-010: "Switching the theme changes all colors", now through Tailwind utilities and components.
 test.describe('tokens reach Tailwind utilities and components', () => {
   test('the primary button uses the primary token in each theme', async ({ page }) => {
@@ -455,6 +476,102 @@ test.describe('pickers', () => {
         await page.goto(story(id, theme));
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
         await expect(page.getByTestId('value')).toBeVisible();
+
+        const result = await new AxeBuilder({ page })
+          .include('#storybook-root')
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+          .analyze();
+
+        expect(result.violations).toEqual([]);
+      });
+    }
+  }
+});
+
+test.describe('week grid, stat card and streak badge', () => {
+  test('week grid: the table fits 360 px without horizontal scroll and cells are 44 px', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto(story('components-week-grid--current-week'));
+    const cell = page.getByRole('checkbox', { name: 'Drink water, Monday, Dec 21' });
+    await expect(cell).toBeVisible();
+
+    const box = await cell.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('week grid: clicking a day toggles it and the state reaches aria-checked', async ({ page }) => {
+    await page.goto(story('components-week-grid--current-week'));
+    const today = page.getByRole('checkbox', { name: 'Drink water, Thursday, Dec 24' });
+    await expect(today).toHaveAttribute('aria-checked', 'false');
+
+    await today.click();
+    await expect(today).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test('week grid: the real keyboard reaches a day, shows the focus ring and Space toggles it', async ({ page }) => {
+    await page.goto(story('components-week-grid--current-week'));
+    const first = page.getByRole('checkbox', { name: 'Drink water, Monday, Dec 21' });
+    await expect(first).toBeVisible();
+    await expect(first).toHaveAttribute('aria-checked', 'true');
+
+    await page.keyboard.press('Tab');
+    await expect(first).toBeFocused();
+    await expect(first).toHaveCSS('outline-width', '3px');
+    await expect(first).toHaveCSS('outline-color', 'rgb(45, 91, 255)');
+
+    await page.keyboard.press('Space');
+    await expect(first).toHaveAttribute('aria-checked', 'false');
+  });
+
+  test('week grid: a done cell is filled with the habit strong color, a pending one is outlined', async ({ page }) => {
+    await page.goto(story('components-week-grid--current-week'));
+
+    const done = page.getByRole('checkbox', { name: 'Drink water, Monday, Dec 21' });
+    await expect(done).toHaveCSS('background-color', 'rgb(226, 85, 63)'); // habit-coral-strong
+    await expect(done).toHaveCSS('color', 'rgb(255, 255, 255)'); // habit-ink
+
+    const pending = page.getByRole('checkbox', { name: 'Drink water, Thursday, Dec 24' });
+    await expect(pending).toHaveCSS('border-top-color', 'rgb(133, 127, 143)'); // border-strong
+  });
+
+  test('week grid: today is announced and non-toggleable days are described in text', async ({ page }) => {
+    await page.goto(story('components-week-grid--with-locked-days'));
+
+    await expect(page.getByRole('columnheader', { name: 'Saturday' })).toHaveAttribute('aria-current', 'date');
+    await expect(page.getByRole('cell', { name: /Monday, Dec 21: locked, older than 7 days/ }).first()).toBeAttached();
+    await expect(page.getByRole('checkbox', { name: /Monday, Dec 21/ })).toHaveCount(0);
+  });
+
+  test('streak badge: shows days with a singular and a three-digit count', async ({ page }) => {
+    await page.goto(story('components-streak-badge--one-day'));
+    await expect(page.locator('.streak-badge')).toHaveText('1 day');
+
+    await page.goto(story('components-streak-badge--hundred'));
+    await expect(page.locator('.streak-badge')).toHaveText('128 days');
+    await expect(page.locator('.streak-badge')).toHaveCSS('border-top-color', 'rgb(185, 121, 26)'); // milestone
+  });
+
+  test('stat card: zero is shown, no data is a dash, loading is busy', async ({ page }) => {
+    await page.goto(story('components-stat-card--zero'));
+    await expect(page.locator('.stat-card__value')).toHaveText('0');
+
+    await page.goto(story('components-stat-card--no-data'));
+    await expect(page.locator('.stat-card__value')).toContainText('—');
+    await expect(page.locator('.stat-card__value')).toContainText('No data');
+
+    await page.goto(story('components-stat-card--loading'));
+    await expect(page.locator('.stat-card')).toHaveAttribute('aria-busy', 'true');
+  });
+
+  for (const theme of ['light', 'dark']) {
+    for (const id of STAT_STORIES) {
+      test(`${id} has no WCAG 2.1 A/AA violations in the ${theme} theme`, async ({ page }) => {
+        await page.goto(story(id, theme));
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        await expect(page.locator('#storybook-root > *').first()).toBeAttached();
 
         const result = await new AxeBuilder({ page })
           .include('#storybook-root')

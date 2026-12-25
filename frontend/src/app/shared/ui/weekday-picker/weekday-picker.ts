@@ -12,21 +12,7 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 import { nextIndex } from '../keyboard/arrow-navigation';
-
-/**
- * ISO-8601 weekday numbers (1 = Monday ... 7 = Sunday), the same ones the API stores.
- * `short` is what is seen; `short + rest` is the full name that assistive technology reads,
- * so the accessible name always contains the visible text (WCAG 2.5.3).
- */
-const DAYS = [
-  { iso: 1, short: 'Mon', rest: 'day' },
-  { iso: 2, short: 'Tue', rest: 'sday' },
-  { iso: 3, short: 'Wed', rest: 'nesday' },
-  { iso: 4, short: 'Thu', rest: 'rsday' },
-  { iso: 5, short: 'Fri', rest: 'day' },
-  { iso: 6, short: 'Sat', rest: 'urday' },
-  { iso: 7, short: 'Sun', rest: 'day' },
-] as const;
+import { WEEKDAYS } from '../weekdays';
 
 let nextId = 0;
 
@@ -49,7 +35,7 @@ export class WeekdayPicker implements ControlValueAccessor {
   /** Accessible name of the group. */
   readonly label = input.required<string>();
 
-  protected readonly days = DAYS;
+  protected readonly days = WEEKDAYS;
   protected readonly errorId = `weekday-picker-error-${nextId++}`;
 
   protected readonly value = signal<readonly number[]>([]);
@@ -63,7 +49,7 @@ export class WeekdayPicker implements ControlValueAccessor {
   protected readonly tabStop = computed(() => {
     const focused = this.focused();
     if (focused !== null) return focused;
-    const firstPressed = DAYS.findIndex((day) => this.value().includes(day.iso));
+    const firstPressed = WEEKDAYS.findIndex((day) => this.value().includes(day.iso));
     return firstPressed === -1 ? 0 : firstPressed;
   });
 
@@ -104,7 +90,7 @@ export class WeekdayPicker implements ControlValueAccessor {
 
   protected handleKeydown(event: KeyboardEvent, index: number): void {
     if (this.isDisabled()) return;
-    const target = nextIndex(event.key, index, DAYS.length);
+    const target = nextIndex(event.key, index, WEEKDAYS.length);
     if (target === null) return;
 
     event.preventDefault();
