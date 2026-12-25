@@ -33,6 +33,7 @@ Siglas: doc 01 = `docs/01-specification.md`; doc 04 = `docs/04-frontend-architec
 | M4 sem fonte de dados | Medida no servidor (logs JSON), ticket T-068; seed e script no T-069 | PRD, SPEC, doc 06 | 0012 |
 | Front sem regra escrita para snake_case ↔ camelCase e para tipagem forte | DTO gerado + mappers para modelos camelCase; `strict`, `noUncheckedIndexedAccess`, `strictTemplates` e lint com tipos | doc 04, `tsconfig.json`, ESLint | 0014 |
 | Mistura de português e inglês no código | Padronizado em inglês (código, contrato, mensagens da API e interface); prosa dos docs fica para depois | código, `api/openapi.yaml`, docs 02/04/05, SPEC | 0013 |
+| HTML do Angular sem política de segurança (token em `localStorage` exposto a XSS) | CSP estrita para scripts e cabeçalhos no nginx que serve o build de produção; E2E antes | `docker/nginx/spa*.conf`, `docker/spa`, compose, `e2e/tests/security`, `angular.json` | 0015 |
 | Seção "Questões em aberto" da SPEC listava inconsistências "sem corrigir aqui" | Reescrita: nenhuma questão em aberto; lacunas antigas com a resposta | SPEC | todos |
 
 ## Fluxos (mapas) com texto alterado

@@ -80,10 +80,10 @@ Camadas, da mais rápida para a mais completa. Cada ticket nasce com testes escr
 | Back: unidade e API | Pest (MySQL real, banco `trilha_test`) | regras de negócio, formato de erro, CORS, limites | `docker compose run --rm app vendor/bin/pest` |
 | Front: unidade | Vitest (executor do Angular CLI) | reducers, effects, interceptors, tipos do contrato | `docker compose run --rm front npx ng test --watch=false` |
 | Ponta a ponta | Playwright (Chrome desktop e celular de 360 px) | o sistema inteiro, num navegador de verdade: CORS, cabeçalhos, erros, acessibilidade (axe) | `docker compose run --rm e2e` |
-| Storybook (E2E) | Playwright sobre o Storybook | toggle de tema, fontes locais, acessibilidade (axe) das stories nos dois temas | `docker compose --profile tools up -d storybook` e depois `docker compose run --rm e2e` |
+| Storybook (E2E) | Playwright sobre o Storybook | toggle de tema, fontes locais, acessibilidade (axe) das stories nos dois temas | `docker compose --profile tools --profile prod-like up -d --build` e depois `docker compose run --rm e2e` |
 | Estilo e segurança | Pint, ESLint, auditoria dos docs | padrões, `innerHTML` proibido, docs coerentes | `vendor/bin/pint --test`, `ng lint`, `python3 tools/audit_docs.py` |
 
-O Playwright roda em container (imagem oficial com os navegadores) na rede do host, para o navegador acessar `http://localhost:4200` e `:8000` como o seu. Suba o ambiente antes (`docker compose --profile tools up -d`, que inclui o Storybook). A versão do pacote em `e2e/package.json` precisa ser igual à da imagem em `docker-compose.yml`. Relatório de falhas (print e trace): `e2e/playwright-report` e `e2e/test-results`.
+O Playwright roda em container (imagem oficial com os navegadores) na rede do host, para o navegador acessar `http://localhost:4200` e `:8000` como o seu. Suba o ambiente antes (`docker compose --profile tools --profile prod-like up -d --build`: inclui o Storybook e o `spa`, o build de produção atrás do nginx com a CSP, em `http://localhost:4300`). A versão do pacote em `e2e/package.json` precisa ser igual à da imagem em `docker-compose.yml`. Relatório de falhas (print e trace): `e2e/playwright-report` e `e2e/test-results`.
 
 Regra do projeto: todo bug achado vira primeiro um teste que falha. Exemplo: o 401 sem `Accept: application/json` devolvia 500; o teste E2E pegou, o teste Pest foi escrito antes da correção.
 
@@ -106,7 +106,7 @@ Este projeto segue as convenções C-01 a C-14 de [`CONVENTIONS.md`](CONVENTIONS
 | `api/openapi.yaml` | Contrato da API (fonte da verdade entre front e back) |
 | `docs/diagrams/` | Diagramas Mermaid e a tabela de inconsistências resolvidas |
 | `docs/architecture/flows.py` | Texto dos mapas de fluxo (PNG/SVG em `docs/architecture/flows/`) |
-| `docs/adr/` | Decisões (ADRs 0001 a 0014; 0001 a 0012 com status "proposta" e o 0013 e o 0014 "aceita", todos com como reverter) |
+| `docs/adr/` | Decisões (ADRs 0001 a 0015; 0001 a 0012 e o 0015 com status "proposta", o 0013 e o 0014 "aceita", todos com como reverter) |
 | `docs/CORRECTIONS.md` | Registro das correções documentais e da auditoria final |
 | `docs/retrospective.md` | Modelo para preencher a cada sprint (horas reais, erros da IA) |
 | `tools/audit_docs.py` | Auditoria cruzada dos documentos: `python3 tools/audit_docs.py` |

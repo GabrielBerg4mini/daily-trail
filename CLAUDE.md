@@ -25,12 +25,13 @@ Habit tracker used to **train** a front-end dev (Gabriel) toward AI Engineer. La
 ```bash
 docker compose up -d                                   # db, app (php-fpm), web (nginx :8000), front (ng serve :4200)
 docker compose --profile tools up -d storybook         # Storybook :6006 (needs front's node_modules)
+docker compose --profile prod-like up -d --build spa   # production build behind nginx + CSP :4300 (e2e needs it)
 docker compose run --rm --no-deps app vendor/bin/pest  # back tests (MySQL db trilha_test)
 docker compose run --rm --no-deps app vendor/bin/pint --test
 docker compose run --rm --no-deps front npx ng test --watch=false   # Vitest
 docker compose run --rm --no-deps front npx ng lint
 docker compose run --rm --no-deps front npx prettier --check "src/**/*.{ts,html,scss,css,json}"
-docker compose run --rm e2e                            # Playwright (needs front, api AND storybook up)
+docker compose run --rm e2e                            # Playwright (needs front, api, storybook AND spa up)
 python3 tools/audit_docs.py                            # docs consistency, 31 checks
 ```
 
@@ -61,7 +62,6 @@ Gotchas that already cost time:
 ## Security backlog (first review, 2026-12-22, handle in the tickets named)
 
 - T-021: add limiters `login` (5/min, key email+IP, lowercase email) and `register` (5/min per IP); login failures must be 422 `INVALID_CREDENTIALS`, never 401; decide and record register's email-enumeration behavior (ADR); logout revokes `currentAccessToken()`.
-- Before T-020 stores the token: CSP for the HTML that serves the Angular app (nginx today only covers the API); e2e test first.
 - With the first per-user resource (T-030+): Policy denials must answer 404 `NOT_FOUND` (RN-06), not 403; scope queries through `$request->user()->habits()`.
 - Add a generic `Throwable` renderer: 500 with `{message, code}` and no trace/file even when `APP_DEBUG=true`; add `INTERNAL_ERROR` to the enum and the OpenAPI; also cover 405.
 - Narrow CORS `allowed_methods`/`allowed_headers` from `*` to what is used; set `APP_DEBUG=false` in any production env; remove the `welcome` route in `routes/web.php`; add `STORYBOOK_PORT_HOST` to `.env.example`; `backend/.env.example` says sqlite while compose uses MySQL.
