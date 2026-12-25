@@ -1,0 +1,18 @@
+<nav class="side-nav" [attr.aria-label]="label()">
+  <ul class="side-nav__list">
+    @for (item of items(); track item.route) {
+      <li class="side-nav__item">
+        <a
+          class="side-nav__link"
+          [routerLink]="item.route"
+          routerLinkActive="side-nav__link--active"
+          ariaCurrentWhenActive="page"
+        >
+          <app-nav-icon [name]="item.icon" />
+          <span class="side-nav__label">{{ item.label }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+  <div class="side-nav__footer"><ng-content /></div>
+</nav>

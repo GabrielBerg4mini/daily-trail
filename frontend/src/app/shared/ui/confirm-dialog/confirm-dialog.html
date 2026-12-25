@@ -1,0 +1,31 @@
+<!--
+  The backdrop click is a pointer shortcut only: the keyboard already has Esc (native `cancel`)
+  and the Cancel button, so a key handler here would be a second, redundant path.
+-->
+<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+<dialog
+  #dialog
+  class="dialog"
+  [attr.aria-labelledby]="titleId"
+  [attr.aria-describedby]="messageId"
+  (cancel)="handleCancel($event)"
+  (click)="handleClick($event)"
+>
+  <div class="dialog__panel">
+    <h2 class="dialog__title" [id]="titleId">{{ title() }}</h2>
+    <p class="dialog__message" [id]="messageId">{{ message() }}</p>
+    <div class="dialog__actions">
+      <button app-button variant="secondary" autofocus (click)="cancelled.emit()">
+        {{ cancelLabel() }}
+      </button>
+      <button
+        app-button
+        [variant]="destructive() ? 'danger' : 'primary'"
+        [loading]="busy()"
+        (click)="confirmed.emit()"
+      >
+        {{ confirmLabel() }}
+      </button>
+    </div>
+  </div>
+</dialog>

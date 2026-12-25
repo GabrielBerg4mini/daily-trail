@@ -50,7 +50,7 @@ Gotchas that already cost time:
 - Frontend: standalone, zoneless, signals; NgRx for state; folder layout per `docs/04-frontend-architecture.md`. Lint forbids `innerHTML` and `bypassSecurityTrust*` (C-03). Backend layout per `docs/05-backend-architecture.md`.
 - **Front data layer (ADR-0014)**: the API is snake_case, the front is camelCase. DTOs are only the generated types; components/store use camelCase domain models; explicit mappers (with tests) live in `data-access/`, the only place with `HttpClient`. If a DTO is already camelCase, alias it, no mapper. No `any` (type-aware lint `no-unsafe-*`), `noUncheckedIndexedAccess` and `strictTemplates` are on; border data is `unknown` and narrowed.
 - Versions are pinned (images, lockfiles, exact versions for Storybook/Playwright). The Playwright npm version must equal the Docker image version.
-- Backlog: `docs/06-backlog.md` (T-0xx). Done so far: T-001..T-006, T-010..T-016. Next: T-017 (toast, empty-state, skeleton, confirm-dialog, nav) and Auth (T-020..T-023). IDs are never renumbered (C-12).
+- Backlog: `docs/06-backlog.md` (T-0xx). Done so far: T-001..T-006, T-010..T-017. Next: Auth (T-020..T-023). IDs are never renumbered (C-12).
 
 ## Open decisions (ask before assuming)
 

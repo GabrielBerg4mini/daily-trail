@@ -1,0 +1,65 @@
+// BEM block `side-nav`. Colors come only from the design tokens.
+.side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+  padding: 16px 12px;
+  box-sizing: border-box;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-family: var(--font-body);
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    border-radius: var(--radius-sm);
+    color: var(--color-ink-muted);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:focus-visible {
+      outline: 3px solid var(--color-focus);
+      outline-offset: 2px;
+    }
+  }
+
+  // Not color alone: stronger text, a filled background and a bar on the left.
+  &__link--active {
+    background: var(--color-surface-alt);
+    color: var(--color-ink);
+    font-weight: 800;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 8px;
+      bottom: 8px;
+      width: 3px;
+      border-radius: var(--radius-sm);
+      background: var(--color-primary);
+    }
+  }
+
+  &__footer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+  }
+}

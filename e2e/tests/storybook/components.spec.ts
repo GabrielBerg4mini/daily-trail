@@ -85,6 +85,27 @@ const STAT_STORIES = [
   'components-week-grid--no-habits',
 ];
 
+const FEEDBACK_STORIES = [
+  'components-skeleton--line',
+  'components-skeleton--card',
+  'components-skeleton--list-placeholder',
+  'components-empty-state--no-habits',
+  'components-empty-state--nothing-scheduled-today',
+  'components-empty-state--without-description',
+  'components-toast--success',
+  'components-toast--error',
+  'components-toast--info',
+  'components-toast--auto-close',
+  'components-toast--all-kinds',
+  'components-confirm-dialog--closed',
+  'components-confirm-dialog--open',
+  'components-confirm-dialog--busy',
+  'components-confirm-dialog--not-destructive',
+  'components-navigation--bottom-nav-today',
+  'components-navigation--bottom-nav-stats',
+  'components-navigation--side-nav-week',
+];
+
 // T-010: "Switching the theme changes all colors", now through Tailwind utilities and components.
 test.describe('tokens reach Tailwind utilities and components', () => {
   test('the primary button uses the primary token in each theme', async ({ page }) => {
@@ -568,6 +589,178 @@ test.describe('week grid, stat card and streak badge', () => {
 
   for (const theme of ['light', 'dark']) {
     for (const id of STAT_STORIES) {
+      test(`${id} has no WCAG 2.1 A/AA violations in the ${theme} theme`, async ({ page }) => {
+        await page.goto(story(id, theme));
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        await expect(page.locator('#storybook-root > *').first()).toBeAttached();
+
+        const result = await new AxeBuilder({ page })
+          .include('#storybook-root')
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+          .analyze();
+
+        expect(result.violations).toEqual([]);
+      });
+    }
+  }
+});
+
+test.describe('feedback components and navigation (T-017)', () => {
+  test('confirm dialog: opens with focus on Cancel and keeps Tab inside (real focus trap)', async ({ page }) => {
+    await page.goto(story('components-confirm-dialog--closed'));
+    const trigger = page.getByRole('button', { name: 'Delete habit' });
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+
+    const dialog = page.getByRole('dialog', { name: 'Delete habit?' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAccessibleDescription(/cannot be undone/);
+    await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused();
+
+    // Native modal: Tab cycles through the dialog and may reach the browser UI (body), but no
+    // element of the page behind ever gets the focus.
+    const pageElementOutsideHasFocus = () =>
+      page.evaluate(() => {
+        const active = document.activeElement;
+        return active !== null && active !== document.body && active.closest('dialog') === null;
+      });
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab');
+      expect(await pageElementOutsideHasFocus()).toBe(false);
+    }
+    await page.keyboard.press('Shift+Tab');
+    expect(await pageElementOutsideHasFocus()).toBe(false);
+  });
+
+  test('confirm dialog: Esc closes it and the focus goes back to the trigger', async ({ page }) => {
+    await page.goto(story('components-confirm-dialog--closed'));
+    const trigger = page.getByRole('button', { name: 'Delete habit' });
+    await trigger.click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+
+    await page.keyboard.press('Escape');
+
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+
+  test('confirm dialog: the backdrop closes it, a click inside does not, Delete confirms', async ({ page }) => {
+    await page.goto(story('components-confirm-dialog--closed'));
+    await page.getByRole('button', { name: 'Delete habit' }).click();
+    const dialog = page.getByRole('dialog');
+
+    await dialog.getByRole('heading', { name: 'Delete habit?' }).click();
+    await expect(dialog).toBeVisible();
+
+    await page.mouse.click(5, 5); // outside the panel: the backdrop
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Delete habit' }).click();
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  test('confirm dialog: the page behind is inert while it is open', async ({ page }) => {
+    await page.goto(story('components-confirm-dialog--closed'));
+    const trigger = page.getByRole('button', { name: 'Delete habit' });
+    await trigger.click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+
+    await trigger.focus({ timeout: 1000 }).catch(() => undefined);
+    await expect(trigger).not.toBeFocused();
+  });
+
+  test('confirm dialog: while busy, Esc is ignored and the confirm button is blocked', async ({ page }) => {
+    await page.goto(story('components-confirm-dialog--busy'));
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Delete' })).toBeDisabled();
+  });
+
+  test('toast: the error one is an alert, the others are polite statuses', async ({ page }) => {
+    await page.goto(story('components-toast--all-kinds'));
+
+    await expect(page.getByRole('alert')).toHaveText(/Could not save/);
+    await expect(page.getByRole('status')).toHaveCount(2);
+  });
+
+  test('toast: the close button removes it and it can be shown again', async ({ page }) => {
+    await page.goto(story('components-toast--success'));
+    await page.getByRole('button', { name: 'Dismiss notification' }).click();
+    await expect(page.getByRole('status')).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Show again' }).click();
+    await expect(page.getByRole('status')).toHaveText(/Habit saved/);
+  });
+
+  test('toast: closes by itself after its duration, but waits while hovered', async ({ page }) => {
+    await page.goto(story('components-toast--auto-close'));
+    const toast = page.getByRole('status');
+    await expect(toast).toBeVisible();
+
+    await toast.hover();
+    await page.waitForTimeout(3600);
+    await expect(toast).toBeVisible();
+
+    await page.mouse.move(0, 400);
+    await expect(toast).toHaveCount(0, { timeout: 5000 });
+  });
+
+  test('skeleton: shimmers, and stops under prefers-reduced-motion', async ({ page }) => {
+    await page.goto(story('components-skeleton--card'));
+    await expect(page.locator('.skeleton')).toHaveCSS('animation-name', 'skeleton-shimmer');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(page.locator('.skeleton')).toHaveCSS('animation-name', 'none');
+  });
+
+  test('empty state: a heading and a reachable call to action', async ({ page }) => {
+    await page.goto(story('components-empty-state--no-habits'));
+
+    await expect(page.getByRole('heading', { name: 'No habits yet', level: 2 })).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Create habit' })).toBeFocused();
+  });
+
+  test('bottom nav: the active item has aria-current and a bar, items are at least 44 px tall', async ({ page }) => {
+    await page.goto(story('components-navigation--bottom-nav-stats'));
+    const stats = page.getByRole('link', { name: 'Stats' });
+    await expect(stats).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('link', { name: 'Today' })).not.toHaveAttribute('aria-current', /.*/);
+    await expect(stats).toHaveCSS('font-weight', '800');
+
+    for (const name of ['Today', 'Week', 'Habits', 'Stats']) {
+      const box = await page.getByRole('link', { name }).boundingBox();
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+      expect(box?.width).toBeGreaterThanOrEqual(44);
+    }
+  });
+
+  test('navigation: the real keyboard reaches the links and shows the focus ring', async ({ page }) => {
+    await page.goto(story('components-navigation--bottom-nav-today'));
+    const first = page.getByRole('link', { name: 'Today' });
+    await expect(first).toBeVisible();
+
+    await page.keyboard.press('Tab');
+    await expect(first).toBeFocused();
+    await expect(first).toHaveCSS('outline-width', '3px');
+    await expect(first).toHaveCSS('outline-color', 'rgb(45, 91, 255)');
+  });
+
+  test('side nav: marks Week as current and projects the footer control', async ({ page }) => {
+    await page.goto(story('components-navigation--side-nav-week'));
+
+    await expect(page.getByRole('link', { name: 'Week' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+    const box = await page.getByRole('link', { name: 'Habits' }).boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+  });
+
+  for (const theme of ['light', 'dark']) {
+    for (const id of FEEDBACK_STORIES) {
       test(`${id} has no WCAG 2.1 A/AA violations in the ${theme} theme`, async ({ page }) => {
         await page.goto(story(id, theme));
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);

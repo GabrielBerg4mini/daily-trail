@@ -1,0 +1,45 @@
+// BEM block `toast`. Colors come only from the design tokens.
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 420px;
+  padding: 12px 8px 12px 16px;
+  box-sizing: border-box;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  font-family: var(--font-body);
+  color: var(--color-ink);
+
+  &__icon {
+    flex: none;
+  }
+
+  &__message {
+    flex: 1;
+    font-weight: 600;
+  }
+
+  // The icon shape (check / exclamation / info) is the cue; the color only reinforces it.
+  &--success {
+    border-color: var(--color-success);
+  }
+
+  &--success &__icon {
+    color: var(--color-success);
+  }
+
+  &--error {
+    border-color: var(--color-danger);
+  }
+
+  &--error &__icon {
+    color: var(--color-danger);
+  }
+
+  &--info &__icon {
+    color: var(--color-ink);
+  }
+}
