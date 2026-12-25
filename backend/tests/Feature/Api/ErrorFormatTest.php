@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Route;
 // and the front end decides by `code`, never by `message`.
 
 it('returns 401 UNAUTHENTICATED in the standard format when the token is missing', function () {
-    $this->getJson('/api/user')
+    $this->getJson('/api/auth/me')
         ->assertUnauthorized()
         ->assertExactJson([
             'message' => 'Unauthenticated.',
@@ -59,7 +59,7 @@ it('does not alter responses outside /api', function () {
 it('returns 401 in the standard format even without the Accept: application/json header', function () {
     // Clients such as curl, proxies or apps may not ask for JSON. Laravel would try to redirect
     // to a web login page that does not exist in this API (500 error "Route [login] not defined").
-    $this->get('/api/user')
+    $this->get('/api/auth/me')
         ->assertUnauthorized()
         ->assertExactJson([
             'message' => 'Unauthenticated.',
@@ -69,7 +69,7 @@ it('returns 401 in the standard format even without the Accept: application/json
 
 it('returns 401 in the standard format for an invalid token, without the Accept header', function () {
     $this->withHeaders(['Authorization' => 'Bearer nonexistent-token'])
-        ->get('/api/user')
+        ->get('/api/auth/me')
         ->assertUnauthorized()
         ->assertJsonPath('code', 'UNAUTHENTICATED');
 });

@@ -125,6 +125,7 @@ ADRs em [adr/](adr/) (template em [0000-template.md](adr/0000-template.md)). Tod
 | Escopo fechado da v1 (sem recuperação de senha, paginação, exclusão de conta, troca de fuso) | incluir na v1 | proposta | [0011](adr/0011-closed-scope-for-v1.md) |
 | M4 medida no servidor, a partir dos logs | endpoint de telemetria do front | proposta | [0012](adr/0012-m4-measured-on-the-server.md) |
 | Inglês como idioma do código, contrato e interface | mistura português/inglês | aceita | [0013](adr/0013-english-as-the-project-language.md) |
+| Auth: 422 genérico no login, cadastro revela e-mail repetido (mitigado por limite), limites por e-mail+IP e por IP | resposta idêntica com e-mail de confirmação; 401 no login | proposta | [0016](adr/0016-auth-api-credentials-enumeration-and-limits.md) |
 | Front: DTO (snake_case) ↔ modelo (camelCase) com mappers e tipagem forte | conversor genérico em runtime; API em camelCase | aceita | [0014](adr/0014-frontend-data-layer-and-strong-typing.md) |
 | Testes no MySQL e não SQLite | SQLite em memória | adotado (doc 05 seção 6) | convenção C-02 e doc 05 |
 | Estado | NgRx x SignalStore | NgRx na v1; T-065 compara | doc 04 seção 1 |

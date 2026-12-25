@@ -27,14 +27,14 @@ test.describe('API: health, security and error format', () => {
   });
 
   test('401 without a token: contract-shaped JSON, even without asking for JSON', async ({ request }) => {
-    const response = await request.get(`${API_URL}/user`);
+    const response = await request.get(`${API_URL}/auth/me`);
 
     expect(response.status()).toBe(401);
     expect(await response.json()).toEqual({ message: 'Unauthenticated.', code: 'UNAUTHENTICATED' });
   });
 
   test('401 with an invalid token', async ({ request }) => {
-    const response = await request.get(`${API_URL}/user`, {
+    const response = await request.get(`${API_URL}/auth/me`, {
       headers: { Authorization: 'Bearer token-that-does-not-exist' },
     });
 
