@@ -1,0 +1,17 @@
+<nav class="bottom-nav" [attr.aria-label]="label()">
+  <ul class="bottom-nav__list">
+    @for (item of items(); track item.route) {
+      <li class="bottom-nav__item">
+        <a
+          class="bottom-nav__link"
+          [routerLink]="item.route"
+          routerLinkActive="bottom-nav__link--active"
+          ariaCurrentWhenActive="page"
+        >
+          <app-nav-icon [name]="item.icon" />
+          <span class="bottom-nav__label">{{ item.label }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</nav>

@@ -1,0 +1,31 @@
+<div class="empty-state">
+  <svg
+    class="empty-state__illustration"
+    viewBox="0 0 120 80"
+    width="120"
+    height="80"
+    fill="none"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path
+      d="M10 66c20-4 22-30 42-30s20 22 40 14c10-4 14-16 18-26"
+      stroke="currentColor"
+      stroke-width="4"
+      stroke-linecap="round"
+      stroke-dasharray="2 9"
+    />
+    <circle cx="10" cy="66" r="6" fill="currentColor" />
+    <path
+      d="M110 14l-4 9m4-9l9 3m-9-3l1-9"
+      stroke="currentColor"
+      stroke-width="4"
+      stroke-linecap="round"
+    />
+  </svg>
+  <h2 class="empty-state__title">{{ title() }}</h2>
+  @if (description(); as text) {
+    <p class="empty-state__description">{{ text }}</p>
+  }
+  <div class="empty-state__action"><ng-content /></div>
+</div>
