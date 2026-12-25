@@ -44,6 +44,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/RegisterRequest' }
       responses:
+        '500': { $ref: '#/components/responses/InternalError' }
         '201':
           description: User created
           content:
@@ -64,6 +65,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/LoginRequest' }
       responses:
+        '500': { $ref: '#/components/responses/InternalError' }
         '200':
           description: Authenticated
           content:
@@ -85,6 +87,7 @@ paths:
       tags: [Auth]
       summary: Log out (revokes the current token)
       responses:
+        '500': { $ref: '#/components/responses/InternalError' }
         '204': { description: No content }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
@@ -95,6 +98,7 @@ paths:
       tags: [Auth]
       summary: Authenticated user
       responses:
+        '500': { $ref: '#/components/responses/InternalError' }
         '200':
           description: OK
           content:
@@ -118,6 +122,7 @@ paths:
           description: If `true`, returns only archived habits. By default, returns only active ones.
           schema: { type: boolean, default: false }
       responses:
+        '500': { $ref: '#/components/responses/InternalError' }
         '200':
           description: OK
           content:
@@ -141,6 +146,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/HabitInput' }
       responses:
+        '500': { $ref: '#/components/responses/InternalError' }
         '201':
           description: Created
           content:
@@ -167,6 +173,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/HabitInput' }
       responses:
+        '500': { $ref: '#/components/responses/InternalError' }
         '200':
           description: Updated
           content:
@@ -185,6 +192,7 @@ paths:
       tags: [Habits]
       summary: Delete a habit and its logs
       responses:
+        '500': { $ref: '#/components/responses/InternalError' }
         '204': { description: Deleted }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -198,6 +206,7 @@ paths:
       tags: [Habits]
       summary: Archive a habit
       responses:
+        '500': { $ref: '#/components/responses/InternalError' }
         '200':
           description: Archived
           content:
@@ -219,6 +228,7 @@ paths:
       tags: [Habits]
       summary: Unarchive a habit
       responses:
+        '500': { $ref: '#/components/responses/InternalError' }
         '200':
           description: Unarchived
           content:
@@ -246,6 +256,7 @@ paths:
         (`DATE_OUT_OF_RANGE`), active habit (`HABIT_ARCHIVED`) and expected day (`DAY_NOT_EXPECTED`).
         Repeating the call creates no duplicate and returns the same result.
       responses:
+        '500': { $ref: '#/components/responses/InternalError' }
         '200':
           description: Marked
           content:
@@ -261,6 +272,7 @@ paths:
       summary: Unmark a habit on a date (idempotent)
       description: Same rules and same validation order as `PUT`.
       responses:
+        '500': { $ref: '#/components/responses/InternalError' }
         '200':
           description: Unmarked
           content:
@@ -283,6 +295,7 @@ paths:
             Reference date. Defaults to today in the user's timezone. An invalid format returns 422 `VALIDATION_ERROR`.
           schema: { type: string, format: date }
       responses:
+        '500': { $ref: '#/components/responses/InternalError' }
         '200':
           description: OK
           content:
@@ -305,6 +318,7 @@ paths:
             than the current week, returns 422 `VALIDATION_ERROR` (field `start`).
           schema: { type: string, format: date }
       responses:
+        '500': { $ref: '#/components/responses/InternalError' }
         '200':
           description: OK
           content:
@@ -320,6 +334,7 @@ paths:
       tags: [Views]
       summary: Overall and per-habit stats
       responses:
+        '500': { $ref: '#/components/responses/InternalError' }
         '200':
           description: OK
           content:
@@ -404,6 +419,14 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
           example: { message: Too many attempts. Please wait a minute., code: TOO_MANY_REQUESTS }
+    InternalError:
+      description: |
+        Unexpected failure. Fixed body, never any internals (trace, file, SQL), even if the server
+        runs with APP_DEBUG=true. The details go only to the server log.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { message: Internal server error., code: INTERNAL_ERROR }
 
   schemas:
     ErrorCode:
@@ -413,7 +436,9 @@ components:
         401 `UNAUTHENTICATED`; 404 `NOT_FOUND` (including another user's resource);
         422 `VALIDATION_ERROR`, `INVALID_CREDENTIALS` and the five logging ones
         (`INVALID_DATE`, `DATE_IN_FUTURE`, `DATE_OUT_OF_RANGE`, `HABIT_ARCHIVED`, `DAY_NOT_EXPECTED`);
-        429 `TOO_MANY_REQUESTS`.
+        429 `TOO_MANY_REQUESTS`; 405 `METHOD_NOT_ALLOWED`; any other 4xx not listed above
+        `REQUEST_REJECTED` (fixed message, the original text is never exposed);
+        500 `INTERNAL_ERROR` (fixed message, never any internals, even with APP_DEBUG=true).
       enum:
         - UNAUTHENTICATED
         - NOT_FOUND
@@ -425,6 +450,9 @@ components:
         - DATE_OUT_OF_RANGE
         - HABIT_ARCHIVED
         - DAY_NOT_EXPECTED
+        - METHOD_NOT_ALLOWED
+        - REQUEST_REJECTED
+        - INTERNAL_ERROR
 
     Error:
       type: object

@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -72,4 +73,66 @@ it('returns 401 in the standard format for an invalid token, without the Accept 
         ->get('/api/user')
         ->assertUnauthorized()
         ->assertJsonPath('code', 'UNAUTHENTICATED');
+});
+
+// Security backlog: an unexpected failure must not leak internals, not even with APP_DEBUG=true
+// (a misconfigured production would otherwise send the trace, file paths and SQL to the client).
+
+it('returns 500 INTERNAL_ERROR without any internals even when APP_DEBUG is true', function () {
+    config(['app.debug' => true]);
+    Route::middleware('api')->get('/api/_test/boom', function () {
+        throw new RuntimeException('SQLSTATE secret: password=hunter2 at /var/www/html/app/Secret.php');
+    });
+
+    $response = $this->getJson('/api/_test/boom')
+        ->assertStatus(500)
+        ->assertExactJson([
+            'message' => 'Internal server error.',
+            'code' => 'INTERNAL_ERROR',
+        ]);
+
+    expect($response->getContent())
+        ->not->toContain('hunter2')
+        ->not->toContain('SQLSTATE')
+        ->not->toContain('/var/www')
+        ->not->toContain('trace')
+        ->not->toContain('RuntimeException');
+});
+
+it('still reports the unexpected exception to the log, only the response is generic', function () {
+    Route::middleware('api')->get('/api/_test/boom', function () {
+        throw new RuntimeException('visible only in the log');
+    });
+    $reported = [];
+    $this->app->make(ExceptionHandler::class)
+        ->reportable(function (Throwable $e) use (&$reported) {
+            $reported[] = $e->getMessage();
+        })->stop();
+
+    $this->getJson('/api/_test/boom')->assertStatus(500);
+
+    expect($reported)->toBe(['visible only in the log']);
+});
+
+it('returns 405 METHOD_NOT_ALLOWED in the standard format and keeps the Allow header', function () {
+    $this->postJson('/api/user')
+        ->assertStatus(405)
+        ->assertHeader('Allow')
+        ->assertExactJson([
+            'message' => 'Method not allowed.',
+            'code' => 'METHOD_NOT_ALLOWED',
+        ]);
+});
+
+it('does not leak internals for other HTTP errors either (e.g. 403) when APP_DEBUG is true', function () {
+    config(['app.debug' => true]);
+    Route::middleware('api')->get('/api/_test/forbidden', fn () => abort(403, 'secret reason'));
+
+    $response = $this->getJson('/api/_test/forbidden')->assertStatus(403);
+
+    expect($response->json())->toHaveKeys(['message', 'code']);
+    expect($response->getContent())
+        ->not->toContain('trace')
+        ->not->toContain('file')
+        ->not->toContain('secret reason');
 });

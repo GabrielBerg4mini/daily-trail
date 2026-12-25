@@ -6,8 +6,11 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 
@@ -57,4 +60,40 @@ return Application::configure(basePath: dirname(__DIR__))
                 headers: $e->getHeaders(),
             )
             : null);
+
+        // Keeps the `Allow` header so the client knows which methods exist on the route.
+        $exceptions->render(fn (MethodNotAllowedHttpException $e, Request $request) => $isApi($request)
+            ? ApiError::response(
+                ErrorCode::MethodNotAllowed,
+                'Method not allowed.',
+                405,
+                headers: $e->getHeaders(),
+            )
+            : null);
+
+        // Catch-all, registered LAST (the first renderer that answers wins). Whatever reaches it is
+        // unexpected or unmapped, so the body is generic: Laravel's own JSON would carry the message,
+        // file, line and trace when APP_DEBUG=true. The exception is still reported to the log.
+        $exceptions->render(function (Throwable $e, Request $request) use ($isApi) {
+            // A response already built by the code (abort(response), redirects...) is not an error.
+            if (! $isApi($request) || $e instanceof HttpResponseException) {
+                return null;
+            }
+
+            if ($e instanceof HttpExceptionInterface && $e->getStatusCode() < 500) {
+                return ApiError::response(
+                    ErrorCode::RequestRejected,
+                    'The request could not be processed.',
+                    $e->getStatusCode(),
+                    headers: $e->getHeaders(),
+                );
+            }
+
+            return ApiError::response(
+                ErrorCode::InternalError,
+                'Internal server error.',
+                $e instanceof HttpExceptionInterface ? $e->getStatusCode() : 500,
+                headers: $e instanceof HttpExceptionInterface ? $e->getHeaders() : [],
+            );
+        });
     })->create();

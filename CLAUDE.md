@@ -56,14 +56,13 @@ Gotchas that already cost time:
 
 - Product name "TrilhaDiária" and derived names (`trilha_test`, `trilha.token`, Docker project `trilha-diaria`) are still Portuguese.
 - The prose of `docs/` and the wireframes are still Portuguese.
-- Known gaps: 405/500 responses are outside the error contract; CSP for the Angular HTML is not set yet; Prism mock and CI (T-067) not done.
+- Known gaps: CSP for the Angular HTML is not set yet; Prism mock and CI (T-067) not done.
 
 ## Security backlog (first review, 2026-12-22, handle in the tickets named)
 
 - T-021: add limiters `login` (5/min, key email+IP, lowercase email) and `register` (5/min per IP); login failures must be 422 `INVALID_CREDENTIALS`, never 401; decide and record register's email-enumeration behavior (ADR); logout revokes `currentAccessToken()`.
 - Before T-020 stores the token: CSP for the HTML that serves the Angular app (nginx today only covers the API); e2e test first.
 - With the first per-user resource (T-030+): Policy denials must answer 404 `NOT_FOUND` (RN-06), not 403; scope queries through `$request->user()->habits()`.
-- Add a generic `Throwable` renderer: 500 with `{message, code}` and no trace/file even when `APP_DEBUG=true`; add `INTERNAL_ERROR` to the enum and the OpenAPI; also cover 405.
 - Narrow CORS `allowed_methods`/`allowed_headers` from `*` to what is used; set `APP_DEBUG=false` in any production env; remove the `welcome` route in `routes/web.php`; add `STORYBOOK_PORT_HOST` to `.env.example`; `backend/.env.example` says sqlite while compose uses MySQL.
 - T-068: `request_id` in JSON logs does not exist yet (C-06).
 

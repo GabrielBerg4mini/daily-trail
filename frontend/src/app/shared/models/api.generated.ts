@@ -238,10 +238,12 @@ export interface components {
          *     401 `UNAUTHENTICATED`; 404 `NOT_FOUND` (including another user's resource);
          *     422 `VALIDATION_ERROR`, `INVALID_CREDENTIALS` and the five logging ones
          *     (`INVALID_DATE`, `DATE_IN_FUTURE`, `DATE_OUT_OF_RANGE`, `HABIT_ARCHIVED`, `DAY_NOT_EXPECTED`);
-         *     429 `TOO_MANY_REQUESTS`.
+         *     429 `TOO_MANY_REQUESTS`; 405 `METHOD_NOT_ALLOWED`; any other 4xx not listed above
+         *     `REQUEST_REJECTED` (fixed message, the original text is never exposed);
+         *     500 `INTERNAL_ERROR` (fixed message, never any internals, even with APP_DEBUG=true).
          * @enum {string}
          */
-        ErrorCode: "UNAUTHENTICATED" | "NOT_FOUND" | "VALIDATION_ERROR" | "INVALID_CREDENTIALS" | "TOO_MANY_REQUESTS" | "INVALID_DATE" | "DATE_IN_FUTURE" | "DATE_OUT_OF_RANGE" | "HABIT_ARCHIVED" | "DAY_NOT_EXPECTED";
+        ErrorCode: "UNAUTHENTICATED" | "NOT_FOUND" | "VALIDATION_ERROR" | "INVALID_CREDENTIALS" | "TOO_MANY_REQUESTS" | "INVALID_DATE" | "DATE_IN_FUTURE" | "DATE_OUT_OF_RANGE" | "HABIT_ARCHIVED" | "DAY_NOT_EXPECTED" | "METHOD_NOT_ALLOWED" | "REQUEST_REJECTED" | "INTERNAL_ERROR";
         Error: {
             message: string;
             code: components["schemas"]["ErrorCode"];
@@ -451,6 +453,24 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
+        /**
+         * @description Unexpected failure. Fixed body, never any internals (trace, file, SQL), even if the server
+         *     runs with APP_DEBUG=true. The details go only to the server log.
+         */
+        InternalError: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "message": "Internal server error.",
+                 *       "code": "INTERNAL_ERROR"
+                 *     }
+                 */
+                "application/json": components["schemas"]["Error"];
+            };
+        };
     };
     parameters: {
         HabitId: number;
@@ -486,6 +506,7 @@ export interface operations {
             };
             422: components["responses"]["ValidationError"];
             429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
         };
     };
     login: {
@@ -526,6 +547,7 @@ export interface operations {
                 };
             };
             429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
         };
     };
     logout: {
@@ -546,6 +568,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthenticated"];
             429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
         };
     };
     getCurrentUser: {
@@ -570,6 +593,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthenticated"];
             429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
         };
     };
     listHabits: {
@@ -597,6 +621,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthenticated"];
             429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
         };
     };
     createHabit: {
@@ -626,6 +651,7 @@ export interface operations {
             401: components["responses"]["Unauthenticated"];
             422: components["responses"]["ValidationError"];
             429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
         };
     };
     updateHabit: {
@@ -658,6 +684,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             422: components["responses"]["ValidationError"];
             429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
         };
     };
     deleteHabit: {
@@ -681,6 +708,7 @@ export interface operations {
             401: components["responses"]["Unauthenticated"];
             404: components["responses"]["NotFound"];
             429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
         };
     };
     archiveHabit: {
@@ -708,6 +736,7 @@ export interface operations {
             401: components["responses"]["Unauthenticated"];
             404: components["responses"]["NotFound"];
             429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
         };
     };
     unarchiveHabit: {
@@ -735,6 +764,7 @@ export interface operations {
             401: components["responses"]["Unauthenticated"];
             404: components["responses"]["NotFound"];
             429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
         };
     };
     markHabitLog: {
@@ -762,6 +792,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             422: components["responses"]["MarkingRuleError"];
             429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
         };
     };
     unmarkHabitLog: {
@@ -789,6 +820,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             422: components["responses"]["MarkingRuleError"];
             429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
         };
     };
     getToday: {
@@ -815,6 +847,7 @@ export interface operations {
             401: components["responses"]["Unauthenticated"];
             422: components["responses"]["ValidationError"];
             429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
         };
     };
     getWeek: {
@@ -841,6 +874,7 @@ export interface operations {
             401: components["responses"]["Unauthenticated"];
             422: components["responses"]["ValidationError"];
             429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
         };
     };
     getStats: {
@@ -863,6 +897,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthenticated"];
             429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
         };
     };
 }
