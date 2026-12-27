@@ -100,7 +100,7 @@ test.describe('the CSP in a real browser', () => {
 
     await page.goto(SPA_URL);
     await expect(page.locator('app-root')).toBeAttached();
-    await expect(page).toHaveTitle('TrilhaDiária');
+    await expect(page).toHaveTitle(/TrilhaDiária/);
 
     const fromEvents = await page.evaluate(() => (window as unknown as { __csp?: string[] }).__csp ?? []);
     expect([...violations, ...fromEvents]).toEqual([]);

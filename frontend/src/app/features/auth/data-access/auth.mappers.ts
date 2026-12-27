@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
-import { parseApiError } from '../../../core/http/api-error';
+import { parseApiError, retryAfterSeconds } from '../../../core/http/api-error';
 import type { LoginRequest, RegisterRequest } from '../../../shared/models/api.types';
 import type { AuthFailure, AuthUser, Credentials, Registration, Session } from './auth.models';
 
@@ -54,17 +54,25 @@ export function toSession(body: unknown): Session {
 
 /** Whatever went wrong becomes an `AuthFailure`; screens decide by `code`, never by `message`. */
 export function toAuthFailure(error: unknown): AuthFailure {
-  const apiError = error instanceof HttpErrorResponse ? parseApiError(error) : null;
+  if (error instanceof HttpErrorResponse) {
+    const apiError = parseApiError(error);
 
-  if (apiError) {
-    return {
-      code: apiError.code,
-      message: apiError.message,
-      fieldErrors: narrowFieldErrors(apiError.errors),
-    };
+    if (apiError) {
+      return {
+        code: apiError.code,
+        message: apiError.message,
+        fieldErrors: narrowFieldErrors(apiError.errors),
+        retryAfterSeconds: retryAfterSeconds(error),
+      };
+    }
   }
 
-  return { code: null, message: 'Unable to complete the request.', fieldErrors: {} };
+  return {
+    code: null,
+    message: 'Unable to complete the request.',
+    fieldErrors: {},
+    retryAfterSeconds: null,
+  };
 }
 
 function narrowFieldErrors(errors: unknown): Record<string, string[]> {

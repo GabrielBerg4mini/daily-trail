@@ -1,0 +1,9 @@
+<div class="fixed inset-x-4 bottom-4 z-50 flex flex-col gap-2 sm:left-auto sm:w-[360px]">
+  @for (item of notifications.items(); track item.id) {
+    <app-toast
+      [kind]="item.kind"
+      [message]="item.message"
+      (dismissed)="notifications.dismiss(item.id)"
+    />
+  }
+</div>

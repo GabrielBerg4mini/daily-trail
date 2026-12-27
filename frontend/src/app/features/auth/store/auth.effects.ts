@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, exhaustMap, map, of, switchMap, takeUntil, tap } from 'rxjs';
 
+import { safeReturnUrl } from '../../../core/auth/safe-return-url';
 import { TokenStorage } from '../../../core/auth/token-storage';
 import { AuthApi } from '../data-access/auth.api';
 import { toAuthFailure } from '../data-access/auth.mappers';
@@ -50,6 +51,22 @@ export class AuthEffects {
       this.actions$.pipe(
         ofType(AuthActions.loginSuccess, AuthActions.registerSuccess),
         tap(({ session }) => this.tokens.set(session.token)),
+      ),
+    { dispatch: false },
+  );
+
+  /**
+   * After signing in or up, go back to the page the person was heading to (`returnUrl`, RF-04) or to
+   * /today. A reload (`restoreSession`) is not a sign-in, so it stays where it is.
+   */
+  readonly redirectAfterSignIn$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AuthActions.loginSuccess, AuthActions.registerSuccess),
+        tap(() => {
+          const returnUrl: unknown = this.router.parseUrl(this.router.url).queryParams['returnUrl'];
+          void this.router.navigateByUrl(safeReturnUrl(returnUrl));
+        }),
       ),
     { dispatch: false },
   );
