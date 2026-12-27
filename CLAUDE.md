@@ -57,13 +57,13 @@ Gotchas that already cost time:
 
 - Product name "TrilhaDiária" and derived names (`trilha_test`, `trilha.token`, Docker project `trilha-diaria`) are still Portuguese.
 - The prose of `docs/` and the wireframes are still Portuguese.
-- Known gaps: CSP for the Angular HTML is not set yet; Prism mock and CI (T-067) not done.
+- Known gaps: `style-src 'unsafe-inline'` in the CSP (Angular injects component styles, ADR-0015); Prism mock and CI (T-067) not done.
 
 ## Security backlog (first review, 2026-12-22, handle in the tickets named)
 
-- T-021: add limiters `login` (5/min, key email+IP, lowercase email) and `register` (5/min per IP); login failures must be 422 `INVALID_CREDENTIALS`, never 401; decide and record register's email-enumeration behavior (ADR); logout revokes `currentAccessToken()`.
+- Auth API (T-020/T-021) is done and recorded in ADR-0016. Password is capped at 72 bytes (`MaxBytes` rule, bcrypt). CORS origins come from `FRONTEND_URL` (comma-separated: :4200 and :4300).
 - With the first per-user resource (T-030+): Policy denials must answer 404 `NOT_FOUND` (RN-06), not 403; scope queries through `$request->user()->habits()`.
-- Narrow CORS `allowed_methods`/`allowed_headers` from `*` to what is used; set `APP_DEBUG=false` in any production env; remove the `welcome` route in `routes/web.php`; add `STORYBOOK_PORT_HOST` to `.env.example`; `backend/.env.example` says sqlite while compose uses MySQL.
+- Narrow CORS `allowed_methods`/`allowed_headers` from `*` to what is used; set `APP_DEBUG=false` in any production env; remove the `welcome` route in `routes/web.php`; `backend/.env.example` says sqlite while compose uses MySQL.
 - T-068: `request_id` in JSON logs does not exist yet (C-06).
 
 ## Agents

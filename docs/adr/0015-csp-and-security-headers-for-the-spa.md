@@ -33,7 +33,7 @@ O serviço `spa` do compose (profile `prod-like`, `http://localhost:4300`) const
 
 - O E2E passa a exigir o `spa` no ar (a espera do ambiente inclui `:4300`).
 - Mudar a URL da API em produção exige mudar `connect-src` no snippet (e o teste acusa se esquecer).
-- O CORS da API só aceita `localhost:4200`; quando o E2E do login passar a usar o `spa`, a origem `:4300` precisa entrar (junto do ticket de estreitar o CORS).
+- O CORS da API aceita `localhost:4200` e `localhost:4300` (variável de ambiente com lista separada por vírgula, ver `backend/config/cors.php`), e um teste E2E prova que o `spa` consegue ler a API. Estreitar `allowed_methods`/`allowed_headers` continua pendente.
 - `ng serve` continua sem cabeçalhos: é só desenvolvimento.
 
 ## Como esta decisão foi tomada
