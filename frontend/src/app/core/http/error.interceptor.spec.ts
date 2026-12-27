@@ -7,8 +7,10 @@ import {
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { vi } from 'vitest';
 
+import { AuthActions } from '../../features/auth/store/auth.actions';
 import { TokenStorage } from '../auth/token-storage';
 import { NotificationService } from '../notifications/notification.service';
 import { API_BASE_URL } from './api-base-url.token';
@@ -22,6 +24,7 @@ describe('errorInterceptor', () => {
   let controller: HttpTestingController;
   let tokens: TokenStorage;
   let notifications: NotificationService;
+  let dispatch: ReturnType<typeof vi.spyOn>;
   const navigateByUrl = vi.fn();
 
   /** Makes the call, responds with the error and returns the error the caller receives. */
@@ -46,12 +49,14 @@ describe('errorInterceptor', () => {
         provideHttpClientTesting(),
         { provide: API_BASE_URL, useValue: API },
         { provide: Router, useValue: { navigateByUrl } },
+        provideMockStore(),
       ],
     });
     http = TestBed.inject(HttpClient);
     controller = TestBed.inject(HttpTestingController);
     tokens = TestBed.inject(TokenStorage);
     notifications = TestBed.inject(NotificationService);
+    dispatch = vi.spyOn(TestBed.inject(MockStore), 'dispatch');
   });
 
   afterEach(() => controller.verify());
@@ -67,6 +72,48 @@ describe('errorInterceptor', () => {
       expect(notifications.items().map((n) => n.message)).toEqual([
         'Your session has expired. Please sign in again.',
       ]);
+    });
+
+    it('tells the auth slice, so the user in the state is cleared too', () => {
+      failWith(`${API}/habits`, 401, { message: 'Unauthenticated.', code: 'UNAUTHENTICATED' });
+
+      expect(dispatch).toHaveBeenCalledWith(AuthActions.sessionExpired());
+    });
+
+    it('ignores a late 401 of an old session: the new token stays', () => {
+      tokens.set('old-token');
+      let received!: HttpErrorResponse;
+      http.get(`${API}/habits`, { headers: { Authorization: 'Bearer old-token' } }).subscribe({
+        error: (e: HttpErrorResponse) => (received = e),
+      });
+      tokens.set('new-token'); // the person logged in again while the call was in flight
+
+      controller
+        .expectOne(`${API}/habits`)
+        .flush(
+          { message: 'Unauthenticated.', code: 'UNAUTHENTICATED' },
+          { status: 401, statusText: 'Unauthorized' },
+        );
+
+      expect(tokens.get()).toBe('new-token');
+      expect(dispatch).not.toHaveBeenCalled();
+      expect(navigateByUrl).not.toHaveBeenCalled();
+      expect(received.status).toBe(401);
+    });
+
+    it('does not warn "session expired" when the logout call itself gets a 401', () => {
+      tokens.set('abc123');
+      http.post(`${API}/auth/logout`, null).subscribe({ error: () => undefined });
+
+      controller
+        .expectOne(`${API}/auth/logout`)
+        .flush(
+          { message: 'Unauthenticated.', code: 'UNAUTHENTICATED' },
+          { status: 401, statusText: 'Unauthorized' },
+        );
+
+      expect(notifications.items()).toHaveLength(0);
+      expect(navigateByUrl).not.toHaveBeenCalled();
     });
 
     it('passes the error on to the caller (so NgRx can roll back the optimistic update)', () => {
@@ -88,6 +135,7 @@ describe('errorInterceptor', () => {
     // parseApiError returns a typed ApiError, so no `any` leaks from error.error.
     expect(parseApiError(error)?.errors?.['name']).toHaveLength(1);
     expect(tokens.get()).toBe('abc123');
+    expect(dispatch).not.toHaveBeenCalled();
     expect(navigateByUrl).not.toHaveBeenCalled();
     expect(notifications.items()).toEqual([]);
   });

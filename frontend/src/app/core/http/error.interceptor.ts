@@ -1,8 +1,10 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { Store } from '@ngrx/store';
 import { catchError, throwError } from 'rxjs';
 
+import { AuthActions } from '../../features/auth/store/auth.actions';
 import { TokenStorage } from '../auth/token-storage';
 import { NotificationService } from '../notifications/notification.service';
 import { parseApiError, retryAfterSeconds } from './api-error';
@@ -19,6 +21,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const baseUrl = inject(API_BASE_URL);
   const tokens = inject(TokenStorage);
   const router = inject(Router);
+  const store = inject(Store);
   const notifications = inject(NotificationService);
 
   return next(req).pipe(
@@ -27,9 +30,17 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         const code = parseApiError(error)?.code;
 
         if (code === 'UNAUTHENTICATED' || error.status === 401) {
-          tokens.clear();
-          notifications.error('Your session has expired. Please sign in again.');
-          void router.navigateByUrl('/login');
+          // A 401 that belongs to an old session (the call left with another token) must not log out the new one,
+          // and a 401 on logout itself only means "already revoked": the logout effect finishes the job.
+          if (
+            isFromCurrentSession(req.headers.get('Authorization'), tokens.get()) &&
+            !isLogout(req.url)
+          ) {
+            tokens.clear();
+            store.dispatch(AuthActions.sessionExpired());
+            notifications.error('Your session has expired. Please sign in again.');
+            void router.navigateByUrl('/login');
+          }
         } else if (code === 'TOO_MANY_REQUESTS' || error.status === 429) {
           notifications.error(tooManyRequestsMessage(retryAfterSeconds(error)));
         } else if (error.status === 0) {
@@ -53,4 +64,13 @@ function tooManyRequestsMessage(seconds: number | null): string {
   }
 
   return `Too many attempts. Please try again in ${seconds} ${seconds === 1 ? 'second' : 'seconds'}.`;
+}
+
+/** A call without an Authorization header (nothing was sent) counts as the current session: it is the "no token" 401. */
+function isFromCurrentSession(authorization: string | null, currentToken: string | null): boolean {
+  return authorization === null || authorization === `Bearer ${currentToken ?? ''}`;
+}
+
+function isLogout(url: string): boolean {
+  return url.endsWith('/auth/logout');
 }
