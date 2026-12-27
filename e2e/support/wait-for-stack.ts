@@ -1,4 +1,4 @@
-import { API_URL, FRONT_URL, STORYBOOK_URL } from './urls';
+import { API_URL, FRONT_URL, SPA_URL, STORYBOOK_URL } from './urls';
 
 const TIMEOUT_MS = 90_000;
 
@@ -12,7 +12,7 @@ async function isUp(url: string): Promise<boolean> {
 }
 
 /**
- * Runs once before all tests: waits for the front end, the API and Storybook to respond.
+ * Runs once before all tests: waits for the front end, the API, Storybook and the production-like SPA to respond.
  * Without this, the first test would fail just because `ng serve` was still compiling.
  */
 export default async function waitForStack(): Promise<void> {
@@ -20,6 +20,7 @@ export default async function waitForStack(): Promise<void> {
     { name: 'front', url: FRONT_URL },
     { name: 'api', url: `${API_URL}/up` },
     { name: 'storybook', url: STORYBOOK_URL },
+    { name: 'spa', url: SPA_URL },
   ];
   const deadline = Date.now() + TIMEOUT_MS;
   let pending = targets;
@@ -34,6 +35,6 @@ export default async function waitForStack(): Promise<void> {
 
   if (pending.length > 0) {
     const list = pending.map((target) => `${target.name} (${target.url})`).join(', ');
-    throw new Error(`The environment did not respond within ${TIMEOUT_MS / 1000}s: ${list}. Run "docker compose --profile tools up -d".`);
+    throw new Error(`The environment did not respond within ${TIMEOUT_MS / 1000}s: ${list}. Run "docker compose --profile tools --profile prod-like up -d --build".`);
   }
 }
