@@ -19,7 +19,12 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => [env('FRONTEND_URL', 'http://localhost:4200')],
+    // FRONTEND_URL accepts several origins separated by commas: :4200 is ng serve, :4300 is the
+    // production-like build served by nginx (the `spa` service, ADR-0015).
+    'allowed_origins' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('FRONTEND_URL', 'http://localhost:4200,http://localhost:4300')),
+    ))),
 
     'allowed_origins_patterns' => [],
 

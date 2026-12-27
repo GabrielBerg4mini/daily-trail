@@ -13,6 +13,16 @@ it('allows the front end origin on preflight', function () {
         ->assertHeader('Access-Control-Allow-Origin', 'http://localhost:4200');
 });
 
+it('allows the production-like SPA origin (nginx on :4300) on preflight', function () {
+    $this->call('OPTIONS', '/api/auth/login', server: [
+        'HTTP_ORIGIN' => 'http://localhost:4300',
+        'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'POST',
+        'HTTP_ACCESS_CONTROL_REQUEST_HEADERS' => 'content-type',
+    ])
+        ->assertSuccessful()
+        ->assertHeader('Access-Control-Allow-Origin', 'http://localhost:4300');
+});
+
 it('does not grant permission to another origin', function () {
     // The library answers with the only allowed origin (the front end). The browser compares that
     // value with the page origin and blocks the request. What must never happen is authorizing the attacker

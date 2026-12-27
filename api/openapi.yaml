@@ -488,7 +488,7 @@ components:
       properties:
         name: { type: string, minLength: 2, maxLength: 100 }
         email: { type: string, format: email }
-        password: { type: string, format: password, minLength: 8 }
+        password: { type: string, format: password, minLength: 8, maxLength: 72, description: 'Up to 72 bytes (not characters): bcrypt ignores everything after that.' }
         password_confirmation: { type: string, format: password }
         timezone: { type: string, example: America/Sao_Paulo }
 
@@ -497,7 +497,7 @@ components:
       required: [email, password]
       properties:
         email: { type: string, format: email }
-        password: { type: string, format: password }
+        password: { type: string, format: password, maxLength: 72, description: 'Up to 72 bytes, the same limit as in the registration.' }
 
     AuthResponse:
       type: object
