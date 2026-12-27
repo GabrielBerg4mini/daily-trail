@@ -77,8 +77,9 @@ Query param da semana mantém a navegação reproduzível (recarregar mantém a 
 
 ## 5. Estado NgRx (slices)
 
-**auth:** `user`, `token`, `status` (`idle|loading|error`), `error`.
-Actions: `login`, `loginSuccess`, `loginFailure`, `logout`, `restoreSession`.
+**auth:** `user`, `token`, `status` (`idle|loading|error`), `error` (`AuthFailure`: `code`, `message`, `fieldErrors`) e `sessionReady`.
+Actions: `login`, `register` (cada um com `Success`/`Failure`), `restoreSession` (`Success`/`Failure`), `logout`, `loggedOut`, `sessionExpired` (401 vindo do `errorInterceptor`), `clearError`.
+`sessionReady` fica `false` até o app saber se o token guardado ainda vale; os guards (T-023) esperam por ele, para recarregar uma página privada não piscar a tela de login. O `restoreSession` roda na partida (`provideAppInitializer`); sem token não chama a API, e se a API estiver fora do ar o token é mantido para a próxima recarga tentar de novo. O `login`/`register` usam `exhaustMap` (clique duplo não gasta o limite de 5/min).
 
 **habits:** entidades (`@ngrx/entity`), `status`, `error`, filtro de arquivados.
 Actions: `load`, `loadSuccess/Failure`, `create`, `update`, `archive`, `unarchive`, `delete` (+ sucessos/falhas).
