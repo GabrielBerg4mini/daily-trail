@@ -31,7 +31,7 @@ test.describe('CORS as seen by the browser', () => {
   test('the front end (localhost:4200) can call the API', async ({ page }) => {
     await page.goto('/');
 
-    const result = await callFromPage(page, `${API_URL}/user`, { Accept: 'application/json' });
+    const result = await callFromPage(page, `${API_URL}/auth/me`, { Accept: 'application/json' });
 
     // 401 is the correct response without a token. What matters: the browser allowed reading the body.
     expect(result).toEqual({
@@ -45,7 +45,7 @@ test.describe('CORS as seen by the browser', () => {
     await page.goto('/');
 
     // Authorization forces the browser to make a preliminary check (OPTIONS).
-    const result = await callFromPage(page, `${API_URL}/user`, {
+    const result = await callFromPage(page, `${API_URL}/auth/me`, {
       Accept: 'application/json',
       Authorization: 'Bearer anything',
     });
