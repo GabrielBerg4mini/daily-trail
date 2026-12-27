@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { API_URL, FRONT_URL_OTHER_ORIGIN } from '../../support/urls';
+import { API_URL, FRONT_URL_OTHER_ORIGIN, SPA_URL } from '../../support/urls';
 
 // Here the real browser enforces the rule. It is the only way to prove that CORS
 // works for the front end and blocks everything else (the back-end tests only check the headers).
@@ -34,6 +34,21 @@ test.describe('CORS as seen by the browser', () => {
     const result = await callFromPage(page, `${API_URL}/auth/me`, { Accept: 'application/json' });
 
     // 401 is the correct response without a token. What matters: the browser allowed reading the body.
+    expect(result).toEqual({
+      blocked: false,
+      status: 401,
+      body: { message: 'Unauthenticated.', code: 'UNAUTHENTICATED' },
+    });
+  });
+
+  test('the production-like build (localhost:4300) can call the API too', async ({ page }) => {
+    await page.goto(SPA_URL);
+
+    const result = await callFromPage(page, `${API_URL}/auth/me`, {
+      Accept: 'application/json',
+      Authorization: 'Bearer anything',
+    });
+
     expect(result).toEqual({
       blocked: false,
       status: 401,
