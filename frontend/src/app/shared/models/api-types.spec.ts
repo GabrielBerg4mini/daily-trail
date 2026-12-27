@@ -30,6 +30,9 @@ describe('types generated from the OpenAPI contract', () => {
       | 'DATE_OUT_OF_RANGE'
       | 'HABIT_ARCHIVED'
       | 'DAY_NOT_EXPECTED'
+      | 'METHOD_NOT_ALLOWED'
+      | 'REQUEST_REJECTED'
+      | 'INTERNAL_ERROR'
     >();
   });
 

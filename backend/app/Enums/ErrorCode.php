@@ -18,4 +18,8 @@ enum ErrorCode: string
     case DateOutOfRange = 'DATE_OUT_OF_RANGE';
     case HabitArchived = 'HABIT_ARCHIVED';
     case DayNotExpected = 'DAY_NOT_EXPECTED';
+    case MethodNotAllowed = 'METHOD_NOT_ALLOWED';
+    // Any other 4xx raised by the framework or by `abort()`: the original text is never exposed.
+    case RequestRejected = 'REQUEST_REJECTED';
+    case InternalError = 'INTERNAL_ERROR';
 }
