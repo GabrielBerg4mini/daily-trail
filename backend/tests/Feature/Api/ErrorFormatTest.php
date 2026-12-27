@@ -115,7 +115,7 @@ it('still reports the unexpected exception to the log, only the response is gene
 });
 
 it('returns 405 METHOD_NOT_ALLOWED in the standard format and keeps the Allow header', function () {
-    $this->postJson('/api/user')
+    $this->postJson('/api/auth/me')
         ->assertStatus(405)
         ->assertHeader('Allow')
         ->assertExactJson([
