@@ -28,7 +28,7 @@ Opção 1, **mitigada pelo limite de 5 cadastros por minuto por IP** (C-04), que
 
 - O front decide por `code`: `INVALID_CREDENTIALS` mostra "e-mail ou senha incorretos" no formulário; `UNAUTHENTICATED` (401) limpa a sessão e vai para `/login`.
 - A varredura de e-mails no cadastro continua possível, só mais lenta (5/min por IP). Se um dia houver e-mail de confirmação, migrar para a opção 2.
-- O bcrypt ignora tudo que passa de 72 bytes da senha. O contrato só pede o mínimo (8); um máximo explícito é uma evolução pequena a decidir (mudaria o contrato).
+- O bcrypt ignora tudo que passa de 72 bytes da senha. Por isso o contrato fixa `maxLength: 72` no cadastro e no login, e a regra `MaxBytes` conta **bytes**, não caracteres (37 "é" são 37 caracteres, mas 74 bytes). No login o limite também evita fazer hash de um corpo gigante.
 
 ## Como esta decisão foi tomada
 

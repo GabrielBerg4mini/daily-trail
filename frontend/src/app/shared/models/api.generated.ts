@@ -267,7 +267,10 @@ export interface components {
             name: string;
             /** Format: email */
             email: string;
-            /** Format: password */
+            /**
+             * Format: password
+             * @description Up to 72 bytes (not characters): bcrypt ignores everything after that.
+             */
             password: string;
             /** Format: password */
             password_confirmation: string;
@@ -277,7 +280,10 @@ export interface components {
         LoginRequest: {
             /** Format: email */
             email: string;
-            /** Format: password */
+            /**
+             * Format: password
+             * @description Up to 72 bytes, the same limit as in the registration.
+             */
             password: string;
         };
         AuthResponse: {

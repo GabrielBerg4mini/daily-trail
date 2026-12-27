@@ -93,11 +93,28 @@ describe('POST /auth/register', function () {
         'missing email' => [['email' => ''], 'email'],
         'malformed email' => [['email' => 'not-an-email'], 'email'],
         'short password' => [['password' => 'short', 'password_confirmation' => 'short'], 'password'],
+        'password over 72 bytes' => [['password' => str_repeat('a', 73), 'password_confirmation' => str_repeat('a', 73)], 'password'],
+        // 37 x "é" is 37 characters but 74 bytes: bcrypt would silently drop the end, so it counts bytes.
+        'password over 72 bytes with multibyte characters' => [['password' => str_repeat('é', 37), 'password_confirmation' => str_repeat('é', 37)], 'password'],
         'confirmation mismatch' => [['password_confirmation' => 'different-pass'], 'password'],
         'missing confirmation' => [['password_confirmation' => ''], 'password'],
         'missing timezone' => [['timezone' => ''], 'timezone'],
         'unknown timezone' => [['timezone' => 'Mars/Olympus'], 'timezone'],
     ]);
+
+    it('accepts a password of exactly 72 bytes', function () {
+        $password = str_repeat('a', 72);
+
+        $this->postJson('/api/auth/register', registerPayload(['password' => $password, 'password_confirmation' => $password]))
+            ->assertCreated();
+    });
+
+    it('accepts 36 multibyte characters (72 bytes)', function () {
+        $password = str_repeat('é', 36);
+
+        $this->postJson('/api/auth/register', registerPayload(['password' => $password, 'password_confirmation' => $password]))
+            ->assertCreated();
+    });
 
     it('does not accept an array where a string is expected', function () {
         $this->postJson('/api/auth/register', registerPayload(['email' => ['a@b.com']]))
@@ -171,6 +188,13 @@ describe('POST /auth/login', function () {
             ->assertStatus(422);
 
         Hash::shouldHaveReceived('check')->once();
+    });
+
+    it('rejects a password over 72 bytes with VALIDATION_ERROR before any hashing', function () {
+        $this->postJson('/api/auth/login', ['email' => 'ana@example.com', 'password' => str_repeat('a', 73)])
+            ->assertUnprocessable()
+            ->assertJsonPath('code', 'VALIDATION_ERROR')
+            ->assertJsonValidationErrors('password');
     });
 
     it('validates missing fields with VALIDATION_ERROR', function () {
