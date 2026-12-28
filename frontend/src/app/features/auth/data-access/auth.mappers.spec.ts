@@ -1,4 +1,4 @@
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 
 import {
   toAuthFailure,
@@ -71,6 +71,20 @@ describe('auth mappers', () => {
         code: 'VALIDATION_ERROR',
         message: 'The email field is required.',
         fieldErrors: { email: ['The email field is required.'] },
+        retryAfterSeconds: null,
+      });
+    });
+
+    it('carries the Retry-After seconds of a 429', () => {
+      const error = new HttpErrorResponse({
+        status: 429,
+        headers: new HttpHeaders({ 'Retry-After': '42' }),
+        error: { message: 'Too many attempts.', code: 'TOO_MANY_REQUESTS' },
+      });
+
+      expect(toAuthFailure(error)).toMatchObject({
+        code: 'TOO_MANY_REQUESTS',
+        retryAfterSeconds: 42,
       });
     });
 

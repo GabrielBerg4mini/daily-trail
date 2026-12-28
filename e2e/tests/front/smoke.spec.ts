@@ -4,7 +4,7 @@ test.describe('front: basic loading', () => {
   test('opens the SPA with the correct title and language', async ({ page }) => {
     await page.goto('/');
 
-    await expect(page).toHaveTitle('TrilhaDiária');
+    await expect(page).toHaveTitle(/TrilhaDiária/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('app-root')).toBeAttached();
   });

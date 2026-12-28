@@ -28,4 +28,6 @@ export interface AuthFailure {
   message: string;
   /** Field errors of a 422, keyed by the API's snake_case field names. */
   fieldErrors: Record<string, string[]>;
+  /** Seconds to wait before trying again (429 `Retry-After`), or `null`. */
+  retryAfterSeconds: number | null;
 }

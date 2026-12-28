@@ -1,7 +1,7 @@
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { DefaultUrlSerializer, Router } from '@angular/router';
 import { provideEffects } from '@ngrx/effects';
 import { provideState, provideStore, Store } from '@ngrx/store';
 import { vi } from 'vitest';
@@ -33,7 +33,14 @@ describe('auth slice, end to end inside the app', () => {
         provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
         provideHttpClientTesting(),
         { provide: API_BASE_URL, useValue: API },
-        { provide: Router, useValue: { navigateByUrl } },
+        {
+          provide: Router,
+          useValue: {
+            navigateByUrl,
+            url: '/login',
+            parseUrl: (url: string) => new DefaultUrlSerializer().parse(url),
+          },
+        },
         provideStore(),
         provideState(AUTH_FEATURE_KEY, authReducer),
         provideEffects(AuthEffects),
@@ -65,6 +72,22 @@ describe('auth slice, end to end inside the app', () => {
 
     expect(store.selectSignal(selectUser)()).toEqual(USER);
     expect(store.selectSignal(selectIsSessionReady)()).toBe(true);
+  });
+
+  it('signing in goes to /today, and a reload does not navigate anywhere', () => {
+    startApp();
+    store.dispatch(
+      AuthActions.login({ credentials: { email: 'ana@example.com', password: 'correct-horse' } }),
+    );
+    controller.expectOne(`${API}/auth/login`).flush({ token: '1|abc', data: USER });
+    expect(navigateByUrl).toHaveBeenCalledWith('/today');
+
+    navigateByUrl.mockReset();
+    startApp();
+    store.dispatch(AuthActions.restoreSession());
+    controller.expectOne(`${API}/auth/me`).flush({ data: USER });
+
+    expect(navigateByUrl).not.toHaveBeenCalled();
   });
 
   it('a reload without a token is anonymous and makes no request', () => {

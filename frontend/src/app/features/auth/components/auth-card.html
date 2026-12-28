@@ -1,0 +1,10 @@
+<main class="flex min-h-screen items-center justify-center p-4">
+  <div class="w-full max-w-[420px] rounded-md border border-border bg-surface p-6 sm:p-8">
+    <header class="mb-6 text-center">
+      <p class="font-display text-h2 text-primary">TrilhaDiária</p>
+      <h1 class="mt-2 font-display text-h1 text-ink">{{ heading() }}</h1>
+      <p class="mt-1 text-ink-muted">{{ subheading() }}</p>
+    </header>
+    <ng-content />
+  </div>
+</main>

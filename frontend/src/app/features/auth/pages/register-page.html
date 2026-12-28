@@ -1,0 +1,39 @@
+<app-auth-card heading="Create account" subheading="Your first step starts here.">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="flex flex-col gap-4">
+    <app-text-field label="Name" autocomplete="name" formControlName="name" [error]="nameError()" />
+    <app-text-field
+      label="E-mail"
+      type="email"
+      autocomplete="email"
+      placeholder="you@email.com"
+      formControlName="email"
+      [error]="emailError()"
+    />
+    <app-text-field
+      label="Password"
+      type="password"
+      autocomplete="new-password"
+      hint="At least 8 characters."
+      formControlName="password"
+      [error]="passwordError()"
+    />
+    <app-text-field
+      label="Confirm password"
+      type="password"
+      autocomplete="new-password"
+      formControlName="passwordConfirmation"
+      [error]="confirmationError()"
+    />
+
+    <button app-button type="submit" [loading]="loading()" [disabled]="waitSeconds() > 0">
+      {{ buttonLabel() }}
+    </button>
+
+    <p class="text-center text-ink-muted">
+      Already have an account?
+      <a routerLink="/login" queryParamsHandling="preserve" class="text-primary underline"
+        >Sign in</a
+      >
+    </p>
+  </form>
+</app-auth-card>

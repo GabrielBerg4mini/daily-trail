@@ -1,0 +1,8 @@
+<main class="mx-auto flex max-w-[720px] flex-col gap-4 p-6">
+  <h1 class="font-display text-h1">Today</h1>
+  <p>Hello, {{ user()?.name }}.</p>
+  <p class="text-ink-muted">Your habits will show up here soon.</p>
+  <div>
+    <button app-button variant="secondary" (click)="signOut()">Sign out</button>
+  </div>
+</main>

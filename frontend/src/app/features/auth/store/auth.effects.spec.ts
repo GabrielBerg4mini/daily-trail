@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { DefaultUrlSerializer, Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { Observable, of, Subject, throwError } from 'rxjs';
@@ -33,6 +33,11 @@ describe('AuthEffects', () => {
   let actions$: Observable<Action>;
   const api = { login: vi.fn(), register: vi.fn(), me: vi.fn(), logout: vi.fn() };
   const navigateByUrl = vi.fn();
+  const router = {
+    navigateByUrl,
+    url: '/login',
+    parseUrl: (u: string) => new DefaultUrlSerializer().parse(u),
+  };
   let tokens: TokenStorage;
 
   function setup(): AuthEffects {
@@ -41,7 +46,7 @@ describe('AuthEffects', () => {
         AuthEffects,
         provideMockActions(() => actions$),
         { provide: AuthApi, useValue: api },
-        { provide: Router, useValue: { navigateByUrl } },
+        { provide: Router, useValue: router },
       ],
     });
     tokens = TestBed.inject(TokenStorage);
@@ -59,6 +64,7 @@ describe('AuthEffects', () => {
     localStorage.clear();
     Object.values(api).forEach((fn) => fn.mockReset());
     navigateByUrl.mockReset();
+    router.url = '/login';
   });
 
   describe('login', () => {
@@ -84,6 +90,7 @@ describe('AuthEffects', () => {
             code: 'INVALID_CREDENTIALS',
             message: 'Invalid credentials.',
             fieldErrors: {},
+            retryAfterSeconds: null,
           },
         }),
       ]);
@@ -152,6 +159,7 @@ describe('AuthEffects', () => {
             code: 'VALIDATION_ERROR',
             message: 'The email has already been taken.',
             fieldErrors: { email: ['This email is already in use.'] },
+            retryAfterSeconds: null,
           },
         }),
       );
@@ -248,6 +256,45 @@ describe('AuthEffects', () => {
 
       expect(collect(setup().logout$)).toEqual([AuthActions.loggedOut()]);
       expect(localStorage.getItem('trilha.token')).toBeNull();
+    });
+  });
+
+  describe('redirectAfterSignIn', () => {
+    it.each([
+      ['login', AuthActions.loginSuccess({ session: SESSION })],
+      ['register', AuthActions.registerSuccess({ session: SESSION })],
+    ])('after %s goes to /today when nothing was asked for', (_n, action) => {
+      actions$ = of(action);
+
+      collect(setup().redirectAfterSignIn$);
+
+      expect(navigateByUrl).toHaveBeenCalledWith('/today');
+    });
+
+    it('goes back to the page the person was heading to (RF-04)', () => {
+      router.url = '/login?returnUrl=%2Fhabits%3Ffilter%3Darchived';
+      actions$ = of(AuthActions.loginSuccess({ session: SESSION }));
+
+      collect(setup().redirectAfterSignIn$);
+
+      expect(navigateByUrl).toHaveBeenCalledWith('/habits?filter=archived');
+    });
+
+    it('ignores a returnUrl that points to another site', () => {
+      router.url = '/login?returnUrl=https%3A%2F%2Fevil.example';
+      actions$ = of(AuthActions.loginSuccess({ session: SESSION }));
+
+      collect(setup().redirectAfterSignIn$);
+
+      expect(navigateByUrl).toHaveBeenCalledWith('/today');
+    });
+
+    it('does not redirect on restoreSession (a reload must stay on the same page)', () => {
+      actions$ = of(AuthActions.restoreSessionSuccess({ session: SESSION }));
+
+      collect(setup().redirectAfterSignIn$);
+
+      expect(navigateByUrl).not.toHaveBeenCalled();
     });
   });
 
