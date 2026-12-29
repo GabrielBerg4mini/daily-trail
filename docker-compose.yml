@@ -88,6 +88,7 @@ services:
       - ./docker/nginx/spa.conf:/etc/nginx/conf.d/default.conf:ro
       - ./docker/nginx/spa-security-headers.conf.template:/etc/nginx/templates/spa-security-headers.conf.template:ro
       - ./docker/nginx/19-validate-api-origin.sh:/docker-entrypoint.d/19-validate-api-origin.sh:ro
+      - ./docker/nginx/25-write-runtime-config.sh:/docker-entrypoint.d/25-write-runtime-config.sh:ro
 
   # Storybook (catalog of the design system components). Outside `docker compose up`: run with
   #   docker compose --profile tools up storybook      -> http://localhost:6006
