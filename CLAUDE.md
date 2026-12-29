@@ -13,9 +13,9 @@ Habit tracker used to **train** a front-end dev (Gabriel) toward AI Engineer. La
 ## Workflow rules
 
 - **TDD**: write the failing test first, show it failing, then implement. Every bug found becomes a failing test first. Prove tests by breaking the code on purpose (mutation by hand) and reverting.
-- **One branch per ticket** from an up-to-date `main`; never push to `main`. Conventional commits in English, ending with the co-author trailer given by the harness.
-- `gh` is **not authenticated**: do not open PRs. Give him the link `https://github.com/GabrielBerg4mini/daily-trail/compare/main...<branch>?expand=1`. **He merges.** Stacked PRs merge into each other and miss `main`: branch from `main`, not from an unmerged branch, whenever possible.
-- Cleanup after he merges: verify with `git merge-base --is-ancestor <branch> origin/main`, then `git branch -d` (never `-D`). Delete remote branches only if he asked.
+- **Branch flow (since 2026-12-29)**: `develop` is the working branch; `main` is only for releases/deploy. **One branch per ticket** from an up-to-date `develop`; never push directly to `develop` or `main`. Conventional commits in English, ending with the co-author trailer given by the harness. `develop` goes to `main` through a PR that he opens and merges when he wants to release.
+- `gh` is **not authenticated**: do not open PRs. Give him the link `https://github.com/GabrielBerg4mini/daily-trail/compare/develop...<branch>?expand=1` (for a release: `compare/main...develop`). **He merges.** Stacked PRs merge into each other and miss `develop`: branch from `develop`, not from an unmerged branch, whenever possible.
+- Cleanup after he merges: verify with `git merge-base --is-ancestor <branch> origin/develop`, then `git branch -d` (never `-D`). Delete remote branches only if he asked. `develop` and `main` are never deleted.
 - **Before every commit run `python3 tools/audit_docs.py`** and read the result (31 checks must pass). Never commit with it failing.
 - Never print or commit secrets: `.env*` is ignored except `.env.example`. Do not run `gh auth login` or ask for tokens.
 - `LINKEDIN.md` (post drafts, in Portuguese, in his voice) is git-ignored and local only.
