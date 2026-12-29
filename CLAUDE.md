@@ -34,6 +34,7 @@ docker compose run --rm --no-deps front npx prettier --check "src/**/*.{ts,html,
 docker compose run --rm e2e                            # Playwright (needs front, api, storybook AND spa up)
 python3 tools/audit_docs.py                            # docs consistency, 31 checks
 bash tools/check_spa_csp.sh                            # SPA's CSP follows the API origin env var; bad values refuse to start (needs Docker)
+bash tools/ci/prepare-env.sh                           # clean checkout / CI: creates .env and backend/.env with random DB passwords (refuses to overwrite yours)
 ```
 
 Gotchas that already cost time:
@@ -52,13 +53,13 @@ Gotchas that already cost time:
 - Frontend: standalone, zoneless, signals; NgRx for state; folder layout per `docs/04-frontend-architecture.md`. Lint forbids `innerHTML` and `bypassSecurityTrust*` (C-03). Backend layout per `docs/05-backend-architecture.md`.
 - **Front data layer (ADR-0014)**: the API is snake_case, the front is camelCase. DTOs are only the generated types; components/store use camelCase domain models; explicit mappers (with tests) live in `data-access/`, the only place with `HttpClient`. If a DTO is already camelCase, alias it, no mapper. No `any` (type-aware lint `no-unsafe-*`), `noUncheckedIndexedAccess` and `strictTemplates` are on; border data is `unknown` and narrowed.
 - Versions are pinned (images, lockfiles, exact versions for Storybook/Playwright). The Playwright npm version must equal the Docker image version.
-- Backlog: `docs/06-backlog.md` (T-0xx). Done so far: T-001..T-006, T-010..T-017, T-020..T-023. Next: T-030 (habits migration/model, backend) and T-031 (CRUD + Policy). T-032 (habits slice) follows. IDs are never renumbered (C-12).
+- Backlog: `docs/06-backlog.md` (T-0xx). Done so far: T-001..T-006, T-010..T-017, T-020..T-023, T-067. Next: T-030 (habits migration/model, backend) and T-031 (CRUD + Policy). T-032 (habits slice) follows. IDs are never renumbered (C-12).
 
 ## Open decisions (ask before assuming)
 
 - Product name "TrilhaDiária" and derived names (`trilha_test`, `trilha.token`, Docker project `trilha-diaria`) are still Portuguese.
 - The prose of `docs/` and the wireframes are still Portuguese.
-- Known gaps: `style-src 'unsafe-inline'` in the CSP (Angular injects component styles, ADR-0015); Prism mock and CI (T-067) not done.
+- Known gaps: `style-src 'unsafe-inline'` in the CSP (Angular injects component styles, ADR-0015); Prism mock not done. The CI workflow exists (`.github/workflows/ci.yml`, T-067) but is only a gate once its four jobs are set as required checks in the branch protection of `develop` and `main` (done in the GitHub settings, not in code); its e2e job could not be rehearsed locally (ports in use), so watch its first run.
 
 ## Security backlog (first review, 2026-12-22, handle in the tickets named)
 
