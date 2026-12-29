@@ -1,5 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { vi } from 'vitest';
 
+import { environment } from '../../../environments/environment';
 import { loadApiUrl, parseRuntimeConfig } from './runtime-config';
 
 const FALLBACK = 'http://localhost:8000/api';
@@ -83,5 +87,15 @@ describe('loadApiUrl', () => {
 
   it('falls back when the content is not a valid API URL', async () => {
     expect(await loadApiUrl(FALLBACK, answer({ apiUrl: 'javascript:alert(1)' }))).toBe(FALLBACK);
+  });
+});
+
+describe('the default public/config.json', () => {
+  it('is a valid runtime config that matches the environment file (so ng serve never 404s)', () => {
+    const body: unknown = JSON.parse(
+      readFileSync(join(process.cwd(), 'public/config.json'), 'utf8'),
+    );
+
+    expect(parseRuntimeConfig(body)).toEqual({ apiUrl: environment.apiUrl });
   });
 });
