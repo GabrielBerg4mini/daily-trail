@@ -69,6 +69,44 @@ const TEXT_PAIRS: [string, string][] = [
 
 const HABITS = ['coral', 'mustard', 'olive', 'teal', 'blue', 'lilac'];
 
+// What each non-text group is measured against. The coverage test below reads these lists, so a token
+// only counts as "measured" if a contrast test really uses it.
+const BORDER_STRONG_BACKGROUNDS = ['bg', 'surface', 'surface-alt'];
+const ARC_COLORS = ['primary', 'success'];
+const ARC_BACKGROUNDS = ['bg', 'surface'];
+const FOCUS_BACKGROUNDS = ['bg', 'surface'];
+
+/**
+ * Color tokens that are deliberately NOT contrast-tested, each with the reason. Anything not measured
+ * and not listed here fails the coverage test, so a new color cannot slip past the WCAG AA ruler.
+ */
+const EXEMPT: Record<string, string> = {
+  border:
+    'decorative divider only (WCAG 1.4.11 exempts purely decorative lines); controls use border-strong',
+};
+
+/** Tokens that appear in at least one contrast test of this file. */
+function measuredTokens(): Set<string> {
+  const names = new Set<string>(['border-strong', 'focus', 'habit-ink']);
+  for (const [fg, bg] of TEXT_PAIRS) {
+    names.add(fg);
+    names.add(bg);
+  }
+  for (const name of [
+    ...BORDER_STRONG_BACKGROUNDS,
+    ...ARC_COLORS,
+    ...ARC_BACKGROUNDS,
+    ...FOCUS_BACKGROUNDS,
+  ]) {
+    names.add(name);
+  }
+  for (const habit of HABITS) {
+    names.add(`habit-${habit}-soft`);
+    names.add(`habit-${habit}-strong`);
+  }
+  return names;
+}
+
 describe('design tokens', () => {
   it('defines every color token of the design system in the light theme', () => {
     for (const name of [
@@ -97,6 +135,29 @@ describe('design tokens', () => {
     }
   });
 
+  it('measures every color token, or exempts it with a reason (a new color cannot skip WCAG AA)', () => {
+    const all = Object.keys(light)
+      .filter((name) => name.startsWith('--color-'))
+      .map((name) => name.slice('--color-'.length));
+    const measured = measuredTokens();
+
+    const unaccounted = all.filter((name) => !measured.has(name) && !(name in EXEMPT));
+
+    expect(
+      unaccounted,
+      'New color token(s) with no contrast test. Add them to a pair/list in this file, or to EXEMPT with the reason.',
+    ).toEqual([]);
+  });
+
+  it('keeps the exemption list honest: only existing tokens that are really not measured', () => {
+    const all = Object.keys(light).map((name) => name.slice('--color-'.length));
+    const measured = measuredTokens();
+
+    const stale = Object.keys(EXEMPT).filter((name) => !all.includes(name) || measured.has(name));
+
+    expect(stale, 'EXEMPT lists a token that does not exist or is already measured').toEqual([]);
+  });
+
   it('overrides in the dark theme only color tokens that exist in the light theme', () => {
     for (const name of Object.keys(darkOverrides)) {
       if (name.startsWith('--color-')) expect(light[name], name).toBeDefined();
@@ -112,7 +173,7 @@ describe('design tokens', () => {
       expect(ratio, `${fg} on ${bg}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(4.5);
     });
 
-    it.each(['bg', 'surface', 'surface-alt'])(
+    it.each(BORDER_STRONG_BACKGROUNDS)(
       'form control border (border-strong) on %s is at least 3:1',
       (bg) => {
         const ratio = contrast(
@@ -123,17 +184,14 @@ describe('design tokens', () => {
       },
     );
 
-    it.each(['primary', 'success'])(
-      'the progress ring arc (%s) is at least 3:1 on bg and surface',
-      (arc) => {
-        for (const bg of ['bg', 'surface']) {
-          const ratio = contrast(token(tokens, `--color-${arc}`), token(tokens, `--color-${bg}`));
-          expect(ratio, `${arc} on ${bg}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(3);
-        }
-      },
-    );
+    it.each(ARC_COLORS)('the progress ring arc (%s) is at least 3:1 on bg and surface', (arc) => {
+      for (const bg of ARC_BACKGROUNDS) {
+        const ratio = contrast(token(tokens, `--color-${arc}`), token(tokens, `--color-${bg}`));
+        expect(ratio, `${arc} on ${bg}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(3);
+      }
+    });
 
-    it.each(['bg', 'surface'])('focus ring on %s is at least 3:1', (bg) => {
+    it.each(FOCUS_BACKGROUNDS)('focus ring on %s is at least 3:1', (bg) => {
       const ratio = contrast(token(tokens, '--color-focus'), token(tokens, `--color-${bg}`));
       expect(ratio, `focus on ${bg}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(3);
     });
