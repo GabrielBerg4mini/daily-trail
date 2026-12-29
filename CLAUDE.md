@@ -1,4 +1,4 @@
-# CLAUDE.md — TrilhaDiária
+# CLAUDE.md — Daily Trail
 
 Habit tracker used to **train** a front-end dev (Gabriel) toward AI Engineer. Laravel 13 + Angular 22 + MySQL 8, everything in Docker. This file is read at the start of every session: keep it short and factual; details live in `README.md` and `docs/`.
 
@@ -57,7 +57,7 @@ Gotchas that already cost time:
 
 ## Open decisions (ask before assuming)
 
-- Product name "TrilhaDiária" and derived names (`trilha_test`, `trilha.token`, Docker project `trilha-diaria`) are still Portuguese.
+- The product display name is **Daily Trail** (decided 2026-12-29; logo and favicon in `frontend/public/`, SVG source of truth). Technical names derived from the old name (`trilha_test`, `trilha.token`, Docker project `trilha-diaria`) are still Portuguese on purpose: renaming the token key would sign everyone out, the rest touches the DB and compose. Ask before changing them.
 - The prose of `docs/` and the wireframes are still Portuguese.
 - Known gaps: `style-src 'unsafe-inline'` in the CSP (Angular injects component styles, ADR-0015); Prism mock not done. The CI workflow exists (`.github/workflows/ci.yml`, T-067) but is only a gate once its four jobs are set as required checks in the branch protection of `develop` and `main` (done in the GitHub settings, not in code); its e2e job could not be rehearsed locally (ports in use), so watch its first run.
 

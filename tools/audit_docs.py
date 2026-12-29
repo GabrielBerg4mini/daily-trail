@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Auditoria cruzada da documentação do TrilhaDiária.
+"""Auditoria cruzada da documentação do Daily Trail.
 
 Uso:
     python3 tools/audit_docs.py            # roda todas as checagens

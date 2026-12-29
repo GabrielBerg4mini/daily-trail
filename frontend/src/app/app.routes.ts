@@ -5,19 +5,19 @@ import { authGuard, guestGuard } from './core/auth/auth.guards';
 export const routes: Routes = [
   {
     path: 'login',
-    title: 'Sign in · TrilhaDiária',
+    title: 'Sign in · Daily Trail',
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/pages/login-page').then((m) => m.LoginPage),
   },
   {
     path: 'register',
-    title: 'Create account · TrilhaDiária',
+    title: 'Create account · Daily Trail',
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/pages/register-page').then((m) => m.RegisterPage),
   },
   {
     path: 'today',
-    title: 'Today · TrilhaDiária',
+    title: 'Today · Daily Trail',
     canActivate: [authGuard],
     loadComponent: () => import('./features/today/pages/today-page').then((m) => m.TodayPage),
   },

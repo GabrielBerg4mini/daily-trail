@@ -1,4 +1,4 @@
-# SPEC · TrilhaDiária
+# SPEC · Daily Trail
 
 - **Status:** rascunho (documentação corrigida por IA em 2026-12-17, aguardando revisão do autor; ver [CORRECTIONS.md](CORRECTIONS.md))
 - **Autor:** Gabriel · **Data:** 2026-12-17 · **Versão:** 0.2
