@@ -1,4 +1,4 @@
-# PRD · TrilhaDiária
+# PRD · Daily Trail
 
 - **Status:** rascunho
 - **Autor:** Gabriel · **Data:** 2026-12-17 · **Versão:** 0.2 (documentação corrigida por IA em 2026-12-17, aguardando revisão do autor; ver [CORRECTIONS.md](CORRECTIONS.md))
@@ -9,7 +9,7 @@
 > Regra: este documento resume e aponta. Requisitos (RF, RN, RNF) e critérios de aceite vivem só no doc 01.
 
 ## 1. Resumo
-TrilhaDiária é um app web, mobile first, para criar hábitos e marcar a conclusão de cada dia. Mostra o progresso do dia, a visão da semana e estatísticas de constância (sequências e taxa de conclusão). O público é a pessoa comum que quer manter pequenas rotinas. O resultado esperado é que a pessoa volte todos os dias e consiga ver que está sendo constante. Este é também um **projeto de treino**: o objetivo do dono é praticar o papel de engenheiro (Angular + Laravel, documentação, medição), com IA sob supervisão (ver README).
+Daily Trail é um app web, mobile first, para criar hábitos e marcar a conclusão de cada dia. Mostra o progresso do dia, a visão da semana e estatísticas de constância (sequências e taxa de conclusão). O público é a pessoa comum que quer manter pequenas rotinas. O resultado esperado é que a pessoa volte todos os dias e consiga ver que está sendo constante. Este é também um **projeto de treino**: o objetivo do dono é praticar o papel de engenheiro (Angular + Laravel, documentação, medição), com IA sob supervisão (ver README).
 
 ## 2. Problema e contexto
 - **Dor (hipótese):** quem tenta criar rotina perde o fio por falta de um lembrete visual simples e de um retorno claro de progresso. Hábitos "de dias específicos" (ex.: seg/qua/sex) complicam o controle em papel ou notas.

@@ -1,4 +1,4 @@
-# 02 · Design System — TrilhaDiária
+# 02 · Design System — Daily Trail
 
 Direção: **caderno de bolso**. Fundo creme, cards brancos com cantos grandes, uma cor de destaque por hábito, números grandes e amigáveis. Tom caloroso, nada corporativo.
 

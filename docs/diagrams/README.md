@@ -1,4 +1,4 @@
-# Diagramas · TrilhaDiária
+# Diagramas · Daily Trail
 
 Esboços em **Mermaid** para você pensar, validar e ajustar enquanto desenvolve. Não são a verdade final.
 

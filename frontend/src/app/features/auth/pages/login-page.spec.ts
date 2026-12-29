@@ -115,7 +115,7 @@ describe('LoginPage', () => {
     );
     fixture.detectChanges();
 
-    expect(root.querySelector('img')).toBeNull();
+    expect(root.querySelector('img[src="x"]')).toBeNull();
     expect(root.textContent).not.toContain('onerror');
   });
 

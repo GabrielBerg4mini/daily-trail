@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera os mapas de fluxo do TrilhaDiária (SVG + PNG) nesta pasta.
+"""Gera os mapas de fluxo do Daily Trail (SVG + PNG) nesta pasta.
 
 Uso:  python3 docs/architecture/flows.py
 Edite as caixas e setas abaixo e rode de novo. O kit fica em ../../../_diagramas/.

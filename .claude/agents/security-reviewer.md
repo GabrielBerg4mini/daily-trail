@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-description: Read-only security reviewer for the TrilhaDiária repo (Laravel API + Angular SPA + Docker). Use before opening a PR that touches authentication, the token, CORS, rate limits, authorization/ownership, validation, nginx/Docker, env/secrets, logging, or any handling of user input. Gives an independent opinion; it reports findings and never edits files.
+description: Read-only security reviewer for the Daily Trail repo (Laravel API + Angular SPA + Docker). Use before opening a PR that touches authentication, the token, CORS, rate limits, authorization/ownership, validation, nginx/Docker, env/secrets, logging, or any handling of user input. Gives an independent opinion; it reports findings and never edits files.
 tools: Read, Grep, Glob
 ---
 

@@ -1,12 +1,12 @@
 openapi: 3.0.3
 info:
-  title: TrilhaDiária API
+  title: Daily Trail API
   version: 1.0.0
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT
   description: |
-    TrilhaDiária API contract. Single source of truth between front end and back end.
+    Daily Trail API contract. Single source of truth between front end and back end.
     - Authentication: Bearer token (Laravel Sanctum).
     - Calendar dates: `YYYY-MM-DD`, always in the user's timezone.
     - Weekdays: ISO integers 1..7 (1 = Monday, 7 = Sunday).

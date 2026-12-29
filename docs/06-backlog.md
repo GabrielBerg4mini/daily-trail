@@ -1,4 +1,4 @@
-# 06 · Backlog — TrilhaDiária
+# 06 · Backlog — Daily Trail
 
 Estimativas em horas para quem está aprendendo (inclui ler, revisar o código da IA e testar). Prioridade: P0 essencial, P1 importante, P2 bônus.
 Etiquetas: `BE` back, `FE` front, `INFRA`, `DS` design system, `DOC`.

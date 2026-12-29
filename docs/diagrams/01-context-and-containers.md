@@ -7,7 +7,7 @@ Mostra as peças do sistema e como se comunicam. Importa porque define fronteira
 ```mermaid
 flowchart LR
     U["Usuária<br/>(navegador, mobile first)"]
-    S["TrilhaDiária<br/>(sistema)"]
+    S["Daily Trail<br/>(sistema)"]
     U -->|"usa para criar hábitos e marcar o dia"| S
 ```
 

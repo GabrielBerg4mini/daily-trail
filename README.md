@@ -1,4 +1,6 @@
-# 01 · TrilhaDiária — rastreador de hábitos
+<p align="center"><img src="frontend/public/logo.svg" alt="Daily Trail" height="56"></p>
+
+# 01 · Daily Trail — rastreador de hábitos
 
 Projeto de treino fullstack. Objetivo: praticar Angular moderno (standalone, Signals, RxJS, NgRx, Storybook, Tailwind + SCSS/BEM) e Laravel (API REST, Sanctum, MySQL, Docker sem Sail), atuando como engenheiro e usando a IA como apoio sob supervisão.
 

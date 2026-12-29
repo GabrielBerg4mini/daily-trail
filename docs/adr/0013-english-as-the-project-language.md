@@ -22,7 +22,7 @@ Escolhemos a opção 1 **porque** o autor não pretende usar português no proje
 - **Mensagens de erro canônicas:** `Unauthenticated.`, `Resource not found.`, `The given data is invalid.`, `Too many attempts. Please wait a minute.` O front decide pelo `code`, nunca pelo texto (C-14).
 - **Idioma da interface:** `lang="en"`; sem i18n na v1.
 - **Fica em português por enquanto:** a prosa dos documentos em `docs/` (PRD, SPEC, ADRs, backlog, wireframes) e o `CONVENTIONS.md`. Ver "Consequências".
-- **Pergunta em aberto:** o nome do produto (TrilhaDiária) e os nomes técnicos derivados dele (`trilha_test`, `DB_DATABASE=trilha`, `trilha.token` no `localStorage`, projeto Docker `trilha-diaria`, pacote `trilha-diaria`) não foram alterados.
+- **Pergunta em aberto:** o nome do produto (agora **Daily Trail**, decidido em 2026-12-29; antes TrilhaDiária) e os nomes técnicos derivados dele (`trilha_test`, `DB_DATABASE=trilha`, `trilha.token` no `localStorage`, projeto Docker `trilha-diaria`, pacote `trilha-diaria`) não foram alterados.
 
 ## Consequências
 

@@ -1,4 +1,4 @@
-# Correções documentais · TrilhaDiária
+# Correções documentais · Daily Trail
 
 Data: 2026-12-17. Aplicadas por IA, com autorização do autor do projeto, **aguardando revisão dele**. Cada escolha real tem um ADR em `docs/adr/` (status "proposta") com o passo a passo para reverter. O `docs/retrospective.md` não foi alterado: é um modelo para preencher durante o desenvolvimento.
 

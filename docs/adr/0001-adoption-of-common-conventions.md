@@ -6,7 +6,7 @@
 
 ## Contexto
 
-Os cinco projetos tinham decisões divergentes ou ausentes para versões, testes, token, limites de taxa, desempenho, logs, CI, HTTPS e IDs. O TrilhaDiária precisava refletir as convenções comuns nos requisitos, no contrato e no backlog.
+Os cinco projetos tinham decisões divergentes ou ausentes para versões, testes, token, limites de taxa, desempenho, logs, CI, HTTPS e IDs. O Daily Trail precisava refletir as convenções comuns nos requisitos, no contrato e no backlog.
 
 ## Opções consideradas
 

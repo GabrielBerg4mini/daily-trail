@@ -1,4 +1,4 @@
-# 01 · Especificação — TrilhaDiária
+# 01 · Especificação — Daily Trail
 
 > Detalhamento dos requisitos. Visão de produto em PRD.md; visão técnica em SPEC.md. Convenções comuns aos projetos: [`../CONVENTIONS.md`](../CONVENTIONS.md).
 
