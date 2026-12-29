@@ -119,6 +119,17 @@ test('sign up, keep the session on reload, sign out, wrong password, sign in, gu
   await expect(page).toHaveURL(/\/today\?source=e2e$/);
   await expect(page.getByText('Hello, Ana Souza.')).toBeVisible();
 
+  // The session expires (revoked or older than 7 days): the person sees the notice and, after signing
+  // in again, lands on the same page, so nothing they were doing is lost.
+  await page.evaluate(() => localStorage.setItem('trilha.token', 'expired-or-revoked-token'));
+  await page.reload();
+  await expect(page).toHaveURL(/\/login\?returnUrl=%2Ftoday%3Fsource%3De2e$/);
+  await expect(page.getByText('Your session has expired. Please sign in again.')).toBeVisible();
+  await page.getByLabel('E-mail').fill(email);
+  await passwordField(page).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL(/\/today\?source=e2e$/);
+
   // A malicious link cannot send a freshly signed-in person to another site.
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.goto('/login?returnUrl=https%3A%2F%2Fevil.example%2Fphish');

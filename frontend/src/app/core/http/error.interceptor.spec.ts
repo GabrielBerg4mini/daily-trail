@@ -7,6 +7,7 @@ import {
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { ActionsSubject } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { vi } from 'vitest';
 
@@ -26,6 +27,13 @@ describe('errorInterceptor', () => {
   let notifications: NotificationService;
   let dispatch: ReturnType<typeof vi.spyOn>;
   const navigateByUrl = vi.fn();
+  // Only what the interceptor reads: where the person is (or is going, during a navigation).
+  const router = {
+    navigateByUrl,
+    url: '/habits?filter=archived',
+    currentNavigation: vi.fn<() => { finalUrl: string; extractedUrl: string } | null>(() => null),
+    serializeUrl: (url: string) => url,
+  };
 
   /** Makes the call, responds with the error and returns the error the caller receives. */
   function failWith(
@@ -43,12 +51,14 @@ describe('errorInterceptor', () => {
   beforeEach(() => {
     localStorage.clear();
     navigateByUrl.mockReset();
+    router.url = '/habits?filter=archived';
+    router.currentNavigation.mockReturnValue(null);
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([errorInterceptor])),
         provideHttpClientTesting(),
         { provide: API_BASE_URL, useValue: API },
-        { provide: Router, useValue: { navigateByUrl } },
+        { provide: Router, useValue: router },
         provideMockStore(),
       ],
     });
@@ -68,10 +78,48 @@ describe('errorInterceptor', () => {
       failWith(`${API}/habits`, 401, { message: 'Unauthenticated.', code: 'UNAUTHENTICATED' });
 
       expect(tokens.get()).toBeNull();
-      expect(navigateByUrl).toHaveBeenCalledWith('/login');
+      expect(navigateByUrl).toHaveBeenCalledWith('/login?returnUrl=%2Fhabits%3Ffilter%3Darchived');
       expect(notifications.items().map((n) => n.message)).toEqual([
         'Your session has expired. Please sign in again.',
       ]);
+    });
+
+    it('brings the person back to the page they were on after signing in again', () => {
+      router.url = '/week?start=2026-12-21';
+
+      failWith(`${API}/habits`, 401, { message: 'x', code: 'UNAUTHENTICATED' });
+
+      expect(navigateByUrl).toHaveBeenCalledWith('/login?returnUrl=%2Fweek%3Fstart%3D2026-12-21');
+    });
+
+    it('during a navigation (e.g. the page opened with an old token) remembers where it was going', () => {
+      router.url = '/'; // the router has not finished the first navigation yet
+      router.currentNavigation.mockReturnValue({ finalUrl: '/habits', extractedUrl: '/habits' });
+
+      failWith(`${API}/auth/me`, 401, { message: 'x', code: 'UNAUTHENTICATED' });
+
+      expect(navigateByUrl).toHaveBeenCalledWith('/login?returnUrl=%2Fhabits');
+    });
+
+    it('reads where the person was BEFORE telling the store (the guard reacts to it and moves the router)', () => {
+      // Bug found by the E2E: dispatching `sessionExpired` makes the auth guard redirect to /login at
+      // once, so reading the URL after the dispatch saw /login and lost the page.
+      TestBed.inject(ActionsSubject).subscribe(() => {
+        router.url = '/login?returnUrl=%2Ftoday';
+      });
+      router.url = '/today?source=e2e';
+
+      failWith(`${API}/auth/me`, 401, { message: 'x', code: 'UNAUTHENTICATED' });
+
+      expect(navigateByUrl).toHaveBeenCalledWith('/login?returnUrl=%2Ftoday%3Fsource%3De2e');
+    });
+
+    it('does not remember the login page itself', () => {
+      router.url = '/login';
+
+      failWith(`${API}/auth/me`, 401, { message: 'x', code: 'UNAUTHENTICATED' });
+
+      expect(navigateByUrl).toHaveBeenCalledWith('/login');
     });
 
     it('tells the auth slice, so the user in the state is cleared too', () => {

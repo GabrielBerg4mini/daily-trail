@@ -5,6 +5,7 @@ import { Store } from '@ngrx/store';
 import { catchError, throwError } from 'rxjs';
 
 import { AuthActions } from '../../features/auth/store/auth.actions';
+import { currentDestination, loginUrlFor } from '../auth/login-redirect';
 import { TokenStorage } from '../auth/token-storage';
 import { NotificationService } from '../notifications/notification.service';
 import { parseApiError, retryAfterSeconds } from './api-error';
@@ -36,10 +37,14 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
             isFromCurrentSession(req.headers.get('Authorization'), tokens.get()) &&
             !isLogout(req.url)
           ) {
+            // Read where the person is BEFORE telling the store: that makes the auth guard redirect at
+            // once, and the router would already be on /login. Back to the same page after signing in
+            // again: the person must not lose what they were doing.
+            const loginUrl = loginUrlFor(currentDestination(router));
             tokens.clear();
             store.dispatch(AuthActions.sessionExpired());
             notifications.error('Your session has expired. Please sign in again.');
-            void router.navigateByUrl('/login');
+            void router.navigateByUrl(loginUrl);
           }
         } else if (code === 'TOO_MANY_REQUESTS' || error.status === 429) {
           notifications.error(tooManyRequestsMessage(retryAfterSeconds(error)));

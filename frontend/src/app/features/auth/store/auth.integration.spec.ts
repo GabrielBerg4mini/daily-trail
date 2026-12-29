@@ -24,6 +24,7 @@ describe('auth slice, end to end inside the app', () => {
   let store: Store<object>;
   let controller: HttpTestingController;
   const navigateByUrl = vi.fn();
+  let currentUrl = '/login';
 
   /** A fresh app start: new injector, same localStorage (that is what a page reload keeps). */
   function startApp(): void {
@@ -37,7 +38,11 @@ describe('auth slice, end to end inside the app', () => {
           provide: Router,
           useValue: {
             navigateByUrl,
-            url: '/login',
+            get url() {
+              return currentUrl;
+            },
+            currentNavigation: () => null,
+            serializeUrl: (url: string) => url,
             parseUrl: (url: string) => new DefaultUrlSerializer().parse(url),
           },
         },
@@ -53,6 +58,7 @@ describe('auth slice, end to end inside the app', () => {
   beforeEach(() => {
     localStorage.clear();
     navigateByUrl.mockReset();
+    currentUrl = '/login';
   });
 
   it('logging in saves the token; reloading restores the user from /auth/me with that token', () => {
@@ -100,7 +106,8 @@ describe('auth slice, end to end inside the app', () => {
     expect(store.selectSignal(selectIsSessionReady)()).toBe(true);
   });
 
-  it('a 401 clears the token and the user, and goes to /login', () => {
+  it('a 401 clears the token and the user, and goes to /login remembering the page', () => {
+    currentUrl = '/habits?filter=archived';
     localStorage.setItem('trilha.token', '1|old');
     startApp();
     store.dispatch(AuthActions.restoreSession());
@@ -119,7 +126,7 @@ describe('auth slice, end to end inside the app', () => {
 
     expect(localStorage.getItem('trilha.token')).toBeNull();
     expect(store.selectSignal(selectIsAuthenticated)()).toBe(false);
-    expect(navigateByUrl).toHaveBeenCalledWith('/login');
+    expect(navigateByUrl).toHaveBeenCalledWith('/login?returnUrl=%2Fhabits%3Ffilter%3Darchived');
   });
 
   it('an expired token found on startup ends anonymous and cleaned', () => {
