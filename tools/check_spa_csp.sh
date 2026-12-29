@@ -10,7 +10,7 @@ fail=0
 
 # Docker creates an (empty, root-owned) DIRECTORY for a bind-mount source that does not exist:
 # check the files first so a missing one is an error here, not a mess in the repository.
-for file in spa.conf spa-security-headers.conf.template 19-validate-api-origin.sh; do
+for file in spa.conf spa-security-headers.conf.template 19-validate-api-origin.sh 25-write-runtime-config.sh; do
   if [ ! -f "docker/nginx/$file" ]; then
     echo "FALHA  docker/nginx/$file does not exist"; exit 1
   fi
@@ -36,6 +36,23 @@ expect_ok() {
   fi
 }
 
+# The container also writes /config.json (the API URL the front end calls) from the same variable.
+expect_config() {
+  local value="$1" output
+  output=$(docker run --rm -e "API_ORIGIN=$value" --tmpfs /etc/nginx/snippets \
+    -v "$PWD/docker/nginx/spa.conf:/etc/nginx/conf.d/default.conf:ro" \
+    -v "$PWD/docker/nginx/spa-security-headers.conf.template:/etc/nginx/templates/spa-security-headers.conf.template:ro" \
+    -v "$PWD/docker/nginx/19-validate-api-origin.sh:/docker-entrypoint.d/19-validate-api-origin.sh:ro" \
+    -v "$PWD/docker/nginx/25-write-runtime-config.sh:/docker-entrypoint.d/25-write-runtime-config.sh:ro" \
+    -e NGINX_ENVSUBST_FILTER='^API_ORIGIN$' -e NGINX_ENVSUBST_OUTPUT_DIR=/etc/nginx/snippets \
+    --entrypoint sh "$IMAGE" -c '/docker-entrypoint.sh nginx -t >/dev/null 2>&1; cat /usr/share/nginx/html/config.json' 2>&1)
+  if [ "$output" = "{\"apiUrl\":\"${value}/api\"}" ]; then
+    echo "OK     config.json carries ${value}/api"
+  else
+    echo "FALHA  config.json for API_ORIGIN=${value} should be {\"apiUrl\":\"${value}/api\"}, got: ${output}"; fail=1
+  fi
+}
+
 expect_refused() {
   local value="$1" output
   # It must be our validation that refuses (not any other nginx failure): look for its message.
@@ -51,6 +68,9 @@ expect_refused() {
 expect_ok 'http://localhost:8000'
 expect_ok 'https://api.example.org'
 expect_ok 'https://api.example.org:8443'
+
+expect_config 'http://localhost:8000'
+expect_config 'https://api.example.org:8443'
 
 expect_refused ''                                   # missing: no silent default in production
 expect_refused 'api.example.org'                    # no scheme
