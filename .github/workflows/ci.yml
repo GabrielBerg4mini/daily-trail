@@ -1,0 +1,125 @@
+# Continuous integration (C-07, T-067). Every pull request to develop/main runs the same checks as
+# the local commands in CLAUDE.md, so a broken contract, test, contrast ratio or accessibility rule
+# cannot be merged unnoticed. Mark these jobs as "required" in the branch protection of develop and main.
+#
+# Action versions are pinned to a major tag; pinning to a commit SHA is the stricter option (a tag can
+# be moved by the action's owner) and is a good hardening step later.
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  docs-and-contract:
+    name: Docs, contract and CSP
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Docs consistency (31 checks)
+        run: python3 tools/audit_docs.py
+      - name: OpenAPI contract lint (0 errors, 0 warnings)
+        run: npx --yes @redocly/cli@1 lint api/openapi.yaml
+      - name: SPA CSP follows the API origin and refuses bad values
+        run: bash tools/check_spa_csp.sh
+
+  frontend:
+    name: Front end (lint, format, unit + contrast tests, build, contract types)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Lint
+        run: npx ng lint
+      - name: Prettier
+        run: npx prettier --check "src/**/*.{ts,html,scss,css,json}"
+      - name: Unit tests (includes the WCAG AA contrast and coverage tests of the design tokens)
+        run: npx ng test --watch=false
+      - name: Production build
+        run: npx ng build --configuration production
+      - name: Generated API types are up to date with api/openapi.yaml
+        run: |
+          npm run api:types
+          git diff --exit-code -- src/app/shared/models/api.generated.ts
+
+  backend:
+    name: Back end (Pint, Pest on MySQL)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Env files with throwaway passwords
+        run: bash tools/ci/prepare-env.sh
+      - name: Start MySQL (also creates the *_test database)
+        run: docker compose up -d --wait db
+      - name: Install PHP dependencies
+        run: docker compose run --rm app composer install --no-interaction --prefer-dist
+      - name: App key
+        run: docker compose run --rm app php artisan key:generate --no-interaction
+      - name: Pint
+        run: docker compose run --rm app vendor/bin/pint --test
+      - name: Pest
+        run: docker compose run --rm app vendor/bin/pest
+      - name: Logs of the database (on failure)
+        if: failure()
+        run: docker compose logs db
+
+  e2e:
+    name: End-to-end (Playwright, with axe accessibility)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Env files with throwaway passwords
+        run: bash tools/ci/prepare-env.sh
+      - name: Database, PHP dependencies and migrations
+        run: |
+          docker compose up -d --wait db
+          docker compose run --rm app composer install --no-interaction --prefer-dist
+          docker compose run --rm app php artisan key:generate --no-interaction
+          docker compose run --rm app php artisan migrate --force
+      - name: Start API, front end and the production-like build
+        run: docker compose --profile prod-like up -d --build app web front spa
+      - name: Wait for the dev server (it runs `npm ci` on start)
+        run: timeout 300 bash -c 'until curl -sf -o /dev/null http://localhost:4200; do sleep 5; done'
+      - name: Start Storybook (only after the front end has its node_modules)
+        run: docker compose --profile tools up -d storybook
+      - name: Wait for the whole stack
+        run: |
+          timeout 300 bash -c 'until curl -sf -o /dev/null http://localhost:6006 \
+            && curl -sf -o /dev/null http://localhost:4300 \
+            && curl -sf -o /dev/null http://localhost:8000/api/up; do sleep 5; done'
+      - name: Playwright
+        run: docker compose run --rm e2e
+      - name: Playwright report and traces (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Container logs (on failure)
+        if: failure()
+        run: docker compose --profile tools --profile prod-like logs --tail 100
