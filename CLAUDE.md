@@ -33,6 +33,7 @@ docker compose run --rm --no-deps front npx ng lint
 docker compose run --rm --no-deps front npx prettier --check "src/**/*.{ts,html,scss,css,json}"
 docker compose run --rm e2e                            # Playwright (needs front, api, storybook AND spa up)
 python3 tools/audit_docs.py                            # docs consistency, 31 checks
+bash tools/check_spa_csp.sh                            # SPA's CSP follows the API origin env var; bad values refuse to start (needs Docker)
 ```
 
 Gotchas that already cost time:

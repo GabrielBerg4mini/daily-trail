@@ -78,9 +78,16 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:${SPA_PORT_HOST:-4300}:80"
+    environment:
+      # Origin of the API for the CSP `connect-src`, filled in when the container starts (and validated:
+      # a malformed value stops the container). In production set SPA_API_ORIGIN to the real API origin.
+      API_ORIGIN: ${SPA_API_ORIGIN:-http://localhost:8000}
+      NGINX_ENVSUBST_FILTER: '^API_ORIGIN$$'
+      NGINX_ENVSUBST_OUTPUT_DIR: /etc/nginx/snippets
     volumes:
       - ./docker/nginx/spa.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./docker/nginx/spa-security-headers.conf:/etc/nginx/spa-security-headers.conf:ro
+      - ./docker/nginx/spa-security-headers.conf.template:/etc/nginx/templates/spa-security-headers.conf.template:ro
+      - ./docker/nginx/19-validate-api-origin.sh:/docker-entrypoint.d/19-validate-api-origin.sh:ro
 
   # Storybook (catalog of the design system components). Outside `docker compose up`: run with
   #   docker compose --profile tools up storybook      -> http://localhost:6006
