@@ -21,6 +21,7 @@ const FAILURE: ApiFailure = {
   message: 'x',
   fieldErrors: {},
   retryAfterSeconds: null,
+  status: null,
 };
 
 const run = (state: HabitsState, ...actions: Parameters<typeof habitsReducer>[1][]): HabitsState =>

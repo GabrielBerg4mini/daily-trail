@@ -67,6 +67,7 @@ describe('habits selectors', () => {
       message: 'x',
       fieldErrors: { name: ['Too short.'] },
       retryAfterSeconds: null,
+      status: null,
     };
     const loading = {
       [HABITS_FEATURE_KEY]: habitsReducer(

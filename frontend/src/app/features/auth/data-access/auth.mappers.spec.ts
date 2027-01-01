@@ -72,7 +72,19 @@ describe('auth mappers', () => {
         message: 'The email field is required.',
         fieldErrors: { email: ['The email field is required.'] },
         retryAfterSeconds: null,
+        status: 422,
       });
+    });
+
+    it('carries the HTTP status (0 when the server was not reached)', () => {
+      expect(toAuthFailure(new HttpErrorResponse({ status: 0 })).status).toBe(0);
+      expect(
+        toAuthFailure(new HttpErrorResponse({ status: 503, error: 'Service Unavailable' })).status,
+      ).toBe(503);
+    });
+
+    it('has no status when the failure did not come from an HTTP response', () => {
+      expect(toAuthFailure(new Error('Unexpected response: not a habit.')).status).toBeNull();
     });
 
     it('carries the Retry-After seconds of a 429', () => {

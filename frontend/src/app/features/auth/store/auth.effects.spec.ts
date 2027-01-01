@@ -91,6 +91,7 @@ describe('AuthEffects', () => {
             message: 'Invalid credentials.',
             fieldErrors: {},
             retryAfterSeconds: null,
+            status: 422,
           },
         }),
       ]);
@@ -160,6 +161,7 @@ describe('AuthEffects', () => {
             message: 'The email has already been taken.',
             fieldErrors: { email: ['This email is already in use.'] },
             retryAfterSeconds: null,
+            status: 422,
           },
         }),
       );

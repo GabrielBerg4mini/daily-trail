@@ -1,0 +1,122 @@
+<main class="mx-auto flex max-w-[720px] flex-col gap-6 p-4 sm:p-6">
+  <header class="flex items-center justify-between gap-4">
+    <h1 class="font-display text-h1 text-ink">Habits</h1>
+    <a app-button routerLink="/habits/new" size="sm">New habit</a>
+  </header>
+
+  <section aria-labelledby="active-heading" [attr.aria-busy]="loadingActive() ? 'true' : null">
+    <h2 id="active-heading" class="sr-only">Active habits</h2>
+
+    @if (loadingActive()) {
+      <div class="flex flex-col gap-3">
+        <app-skeleton variant="card" />
+        <app-skeleton variant="card" />
+        <app-skeleton variant="card" />
+      </div>
+    } @else if (failedActive()) {
+      <div
+        role="alert"
+        class="flex flex-col items-start gap-3 rounded-md border border-danger bg-surface p-4"
+      >
+        <p class="text-ink">We couldn't load your habits. Check your connection and try again.</p>
+        <button app-button variant="secondary" size="sm" data-testid="retry" (click)="loadActive()">
+          Try again
+        </button>
+      </div>
+    } @else if (showEmpty()) {
+      <app-empty-state
+        title="No habits yet"
+        description="Create your first habit to start your trail."
+      >
+        <a app-button routerLink="/habits/new">Create habit</a>
+      </app-empty-state>
+    } @else {
+      <ul aria-label="Active habits" class="flex flex-col gap-3">
+        @for (row of rows(); track row.id) {
+          <li
+            data-testid="habit-row"
+            class="flex items-center gap-4 rounded-md border border-border bg-surface p-4"
+          >
+            <span
+              class="flex size-11 shrink-0 items-center justify-center rounded-full p-2.5"
+              [class]="row.chip"
+            >
+              <app-icon [name]="row.icon" />
+            </span>
+            <span class="flex min-w-0 flex-col">
+              <span class="truncate font-bold text-ink">{{ row.name }}</span>
+              <span class="text-ink-muted">{{ row.frequency }}</span>
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  @if (!loadingActive() && !failedActive()) {
+    <section aria-labelledby="archived-heading">
+      <h2 id="archived-heading" class="m-0 text-body">
+        <button
+          type="button"
+          data-testid="archived-toggle"
+          class="flex min-h-11 w-full items-center gap-2 rounded-md py-2 text-left font-bold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          [attr.aria-expanded]="archivedOpen()"
+          aria-controls="archived-panel"
+          (click)="toggleArchived()"
+        >
+          <span aria-hidden="true">{{ archivedOpen() ? '▾' : '▸' }}</span>
+          Archived
+          @if (archivedOpen() && !loadingArchived() && !failedArchived()) {
+            ({{ archived().length }})
+          }
+        </button>
+      </h2>
+
+      @if (archivedOpen()) {
+        <div id="archived-panel" class="mt-2" [attr.aria-busy]="loadingArchived() ? 'true' : null">
+          @if (loadingArchived()) {
+            <app-skeleton variant="card" />
+          } @else if (failedArchived()) {
+            <div
+              role="alert"
+              class="flex flex-col items-start gap-3 rounded-md border border-danger bg-surface p-4"
+            >
+              <p class="text-ink">We couldn't load your archived habits.</p>
+              <button
+                app-button
+                variant="secondary"
+                size="sm"
+                data-testid="retry"
+                (click)="loadArchived()"
+              >
+                Try again
+              </button>
+            </div>
+          } @else if (archivedRows().length === 0) {
+            <p class="text-ink-muted">No archived habits.</p>
+          } @else {
+            <ul aria-label="Archived habits" class="flex flex-col gap-3">
+              @for (row of archivedRows(); track row.id) {
+                <li
+                  data-testid="habit-row"
+                  class="flex items-center gap-4 rounded-md border border-border bg-surface-alt p-4"
+                >
+                  <span
+                    class="flex size-11 shrink-0 items-center justify-center rounded-full p-2.5"
+                    [class]="row.chip"
+                  >
+                    <app-icon [name]="row.icon" />
+                  </span>
+                  <span class="flex min-w-0 flex-col">
+                    <span class="truncate font-bold text-ink">{{ row.name }}</span>
+                    <span class="text-ink-muted">Archived · {{ row.frequency }}</span>
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      }
+    </section>
+  }
+</main>

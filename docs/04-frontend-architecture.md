@@ -59,7 +59,7 @@ Dentro de cada feature: `data-access/` (serviços HTTP tipados), `store/` (actio
 | `/` → `/today` | auth | redireciona |
 | `/today` | auth | Hoje |
 | `/week` | auth | Semana (`?start=YYYY-MM-DD`) |
-| `/habits` | auth | Lista (ativos/arquivados) |
+| `/habits` | auth | Lista (ativos/arquivados). **T-033 feito**: ativos numa lista e arquivados numa seção recolhida (só busca na API ao abrir, uma vez), com estados de carregando (skeleton + `aria-busy`), vazio (mesmo componente do Hoje, com "Create habit") e erro (alerta da página com "Try again"). O menu "⋯" de cada linha (editar, arquivar, excluir) vem com T-034/T-035. |
 | `/habits/new`, `/habits/:id/edit` | auth | Formulário |
 | `/stats` | auth | Estatísticas |
 | `**` | — | Não encontrada |
@@ -90,7 +90,7 @@ Actions: `load({archived})`, `create`, `update`, `archive`, `unarchive`, `delete
 - **Uma coleção só, duas listas:** ativos e arquivados ficam no mesmo `EntityState`; os selectors (`selectActiveHabits`, `selectArchivedHabits`, `selectVisibleHabits`) separam por `archivedAt`. Um `loadSuccess` troca só a lista que foi carregada (e remove o hábito que o servidor não devolveu mais), então recarregar os ativos não apaga os arquivados.
 - **Concorrência:** `load` usa `switchMap` (só a última lista conta) com `takeUntil(loggedOut, sessionExpired)`, para uma resposta atrasada não encher o estado de quem já saiu; `create` usa `exhaustMap` (clique duplo não cria dois hábitos); `update`/`archive`/`unarchive`/`delete` usam `concatMap` (saem na ordem em que a pessoa fez).
 - **Privacidade:** o slice volta ao estado inicial em `loggedOut`, `sessionExpired`, `loginSuccess` e `registerSuccess`. Sem isso, quem entrasse depois no mesmo navegador teria os hábitos do anterior na memória (e no Redux DevTools). Recarregar a página (`restoreSessionSuccess`) não limpa, porque é a mesma sessão.
-- **Erros:** um 422 de `create`/`update` fica no `error.fieldErrors` para o formulário (T-034) mostrar; as demais falhas viram toast escolhido pelo `code` (nunca pela `message`), e o 401 já foi avisado pelo interceptor. O tipo de falha (`ApiFailure`) foi movido para `core/http/api-failure.ts` e o auth passou a reaproveitá-lo.
+- **Erros:** um 422 de `create`/`update` fica no `error.fieldErrors` para o formulário (T-034) mostrar. As demais falhas viram toast com texto nosso (nunca a `message` do servidor), **exceto** as que o `errorInterceptor` já avisou (sem conexão, 401, 429 e 5xx): o `ApiFailure` carrega o `status` HTTP justamente para o effect saber disso e não empilhar dois avisos do mesmo erro (foi um defeito real, achado no navegador: uma falha 500 mostrava três alertas). O tipo (`ApiFailure`) fica em `core/http/api-failure.ts` e o auth o reaproveita.
 - **Sem otimismo por ora:** diferente de `logs`, aqui a tela espera a resposta do servidor antes de mudar (criar/editar/arquivar são raros e o 422 precisa voltar para o formulário).
 
 **logs / today:** mapa `{ [habitId]: { [date]: boolean } }` mais `todayView` (hábitos esperados + progresso).
