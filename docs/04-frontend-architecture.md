@@ -60,7 +60,7 @@ Dentro de cada feature: `data-access/` (serviços HTTP tipados), `store/` (actio
 | `/today` | auth | Hoje |
 | `/week` | auth | Semana (`?start=YYYY-MM-DD`) |
 | `/habits` | auth | Lista (ativos/arquivados). **T-033 feito**: ativos numa lista e arquivados numa seção recolhida (só busca na API ao abrir, uma vez), com estados de carregando (skeleton + `aria-busy`), vazio (mesmo componente do Hoje, com "Create habit") e erro (alerta da página com "Try again"). O menu "⋯" de cada linha (editar, arquivar, excluir) vem com T-034/T-035. |
-| `/habits/new`, `/habits/:id/edit` | auth | Formulário |
+| `/habits/new`, `/habits/:id/edit` | auth | Formulário. **T-034 feito**: um componente só (`HabitFormPage`) para criar e editar. Nome (2–60, sem contar espaços nas pontas), cor e ícone (já vêm com coral/água, para o formulário ser válido só com o nome) e frequência ("Every day" ou "Specific days" com o seletor de dias, mínimo 1). O botão Salvar fica desabilitado enquanto o formulário é inválido e mostra o estado de carregando; os erros aparecem depois que a pessoa toca no campo. Um 422 volta do servidor por campo (nome e dias aparecem no lugar certo e somem ao editar; campo sem lugar no formulário vira um aviso geral). Ao salvar: toast ("Habit created."/"Habit saved.") e volta para `/habits`, **não para Hoje** como diz o doc 01, porque Hoje ainda é provisória (T-045); rever lá. Na edição o hábito vem do store; aberto pelo endereço, busca nos ativos e depois nos arquivados (dá para editar arquivado) antes de dizer "não existe"; um `:id` que não é número inteiro positivo nem chama a API. |
 | `/stats` | auth | Estatísticas |
 | `**` | — | Não encontrada |
 

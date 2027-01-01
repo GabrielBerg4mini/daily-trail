@@ -1,57 +1,18 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { API_URL } from '../../support/urls';
+import { dto, signInWithMockedApi } from '../../support/habits-mock';
 
-// T-033 in a real browser (CSS applied). The API is mocked at the network edge, so no sign-up is needed
-// (sign-ups are rate limited to 5/min per IP on the real stack, and the back end has its own tests).
+// T-033 in a real browser (CSS applied), with the API mocked at the network edge (see support/habits-mock.ts).
 
-const USER = { id: 7, name: 'Ana', email: 'ana@example.com', timezone: 'America/Sao_Paulo' };
-const dto = (id: number, overrides: object = {}) => ({
-  id,
-  name: `Habit ${id}`,
-  color: 'teal',
-  icon: 'water',
-  weekdays: [1, 2, 3, 4, 5, 6, 7],
-  archived_at: null,
-  created_at: '2026-12-29T10:00:00+00:00',
-  ...overrides,
-});
 const ACTIVE = [
   dto(1, { name: 'Drink water' }),
   dto(2, { name: 'Gym', color: 'blue', icon: 'running', weekdays: [1, 3, 5] }),
   dto(3, { name: 'Read 20 minutes', color: 'lilac', icon: 'book' }),
 ];
-const ARCHIVED = [dto(9, { name: 'Play chess', color: 'mustard', icon: 'study', archived_at: '2026-12-30T08:00:00+00:00' })];
-
-interface Mock {
-  active?: object[];
-  archived?: object[];
-  /** Number of calls to /habits that fail with a 500 before it starts working. */
-  failures?: number;
-}
-
-/** A signed-in person (valid token) and a mocked habits API. Returns the list of requested URLs. */
-async function signInWithMockedApi(page: Page, mock: Mock = {}): Promise<string[]> {
-  const requests: string[] = [];
-  let failures = mock.failures ?? 0;
-
-  await page.addInitScript(() => localStorage.setItem('trilha.token', 'test-token'));
-  await page.route(`${API_URL}/auth/me`, (route) => route.fulfill({ json: { data: USER } }));
-  await page.route(`${API_URL}/habits**`, (route) => {
-    const url = new URL(route.request().url());
-    requests.push(`${route.request().method()} ${url.pathname}${url.search}`);
-
-    if (failures > 0) {
-      failures -= 1;
-      return route.fulfill({ status: 500, json: { code: 'INTERNAL_ERROR', message: 'boom' } });
-    }
-    const archived = url.searchParams.get('archived') === 'true';
-    return route.fulfill({ json: { data: archived ? (mock.archived ?? []) : (mock.active ?? []) } });
-  });
-
-  return requests;
-}
+const ARCHIVED = [
+  dto(9, { name: 'Play chess', color: 'mustard', icon: 'study', archived_at: '2026-12-30T08:00:00+00:00' }),
+];
 
 test.describe('habits page', () => {
   test('an anonymous visit goes to /login and remembers /habits', async ({ page }) => {
@@ -61,7 +22,7 @@ test.describe('habits page', () => {
   });
 
   test('lists the active habits with their frequency, and keeps the archived ones collapsed', async ({ page }) => {
-    const requests = await signInWithMockedApi(page, { active: ACTIVE, archived: ARCHIVED });
+    const { requests } = await signInWithMockedApi(page, { active: ACTIVE, archived: ARCHIVED });
     await page.goto('/habits');
 
     await expect(page.getByRole('heading', { name: 'Habits', level: 1 })).toBeVisible();
@@ -78,7 +39,7 @@ test.describe('habits page', () => {
   });
 
   test('opening the archived section loads and shows them, once', async ({ page }) => {
-    const requests = await signInWithMockedApi(page, { active: ACTIVE, archived: ARCHIVED });
+    const { requests } = await signInWithMockedApi(page, { active: ACTIVE, archived: ARCHIVED });
     await page.goto('/habits');
     const toggle = page.getByRole('button', { name: /Archived/ });
 

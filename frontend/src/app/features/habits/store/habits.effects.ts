@@ -1,4 +1,5 @@
 import { inject, Injectable } from '@angular/core';
+import { Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
 import {
@@ -39,6 +40,7 @@ export class HabitsEffects {
   private readonly actions$ = inject(Actions);
   private readonly api = inject(HabitsApi);
   private readonly notifications = inject(NotificationService);
+  private readonly router = inject(Router);
 
   /**
    * `switchMap`: only the latest list matters. `takeUntil`: an answer that arrives after the session
@@ -157,6 +159,33 @@ export class HabitsEffects {
             this.notifications.error(messageFor(failure));
           }
         }),
+      ),
+    { dispatch: false },
+  );
+
+  /** The form is the only place that creates or edits a habit: tell the person it worked. */
+  readonly notifySaved$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(HabitsActions.createSuccess, HabitsActions.updateSuccess),
+        tap(({ type }) =>
+          this.notifications.success(
+            type === HabitsActions.createSuccess.type ? 'Habit created.' : 'Habit saved.',
+          ),
+        ),
+      ),
+    { dispatch: false },
+  );
+
+  /**
+   * After saving, back to the list, where the habit is. (The spec says "back to Today", but Today is
+   * still a placeholder until T-045; revisit then.)
+   */
+  readonly redirectAfterSave$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(HabitsActions.createSuccess, HabitsActions.updateSuccess),
+        tap(() => void this.router.navigateByUrl('/habits')),
       ),
     { dispatch: false },
   );

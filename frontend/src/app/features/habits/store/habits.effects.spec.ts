@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { Observable, of, Subject, throwError } from 'rxjs';
@@ -38,6 +39,7 @@ describe('HabitsEffects', () => {
     remove: vi.fn(),
   };
   let notifications: NotificationService;
+  const navigateByUrl = vi.fn();
 
   function setup(): HabitsEffects {
     TestBed.configureTestingModule({
@@ -45,6 +47,7 @@ describe('HabitsEffects', () => {
         HabitsEffects,
         provideMockActions(() => actions$),
         { provide: HabitsApi, useValue: api },
+        { provide: Router, useValue: { navigateByUrl } },
       ],
     });
     notifications = TestBed.inject(NotificationService);
@@ -59,7 +62,10 @@ describe('HabitsEffects', () => {
 
   const toasts = () => notifications.items().map((n) => n.message);
 
-  beforeEach(() => Object.values(api).forEach((fn) => fn.mockReset()));
+  beforeEach(() => {
+    Object.values(api).forEach((fn) => fn.mockReset());
+    navigateByUrl.mockReset();
+  });
 
   describe('load', () => {
     it('loads the requested list and reports which one it was', () => {
@@ -304,6 +310,64 @@ describe('HabitsEffects', () => {
         HabitsActions.updateFailure({ failure: failure('VALIDATION_ERROR', 422) }),
       );
 
+      expect(toasts()).toEqual([]);
+    });
+  });
+
+  describe('after saving a habit in the form', () => {
+    it('confirms a created habit with a toast and goes back to the list', () => {
+      actions$ = of(HabitsActions.createSuccess({ habit: HABIT }));
+      const effects = setup();
+
+      collect(effects.notifySaved$);
+      collect(effects.redirectAfterSave$);
+
+      expect(toasts()).toEqual(['Habit created.']);
+      expect(navigateByUrl).toHaveBeenCalledWith('/habits');
+    });
+
+    it('confirms an edited habit with a toast and goes back to the list', () => {
+      actions$ = of(HabitsActions.updateSuccess({ habit: HABIT }));
+      const effects = setup();
+
+      collect(effects.notifySaved$);
+      collect(effects.redirectAfterSave$);
+
+      expect(toasts()).toEqual(['Habit saved.']);
+      expect(navigateByUrl).toHaveBeenCalledWith('/habits');
+    });
+
+    it('does not leave the form when saving failed', () => {
+      actions$ = of(
+        HabitsActions.createFailure({
+          failure: {
+            code: 'VALIDATION_ERROR',
+            message: 'x',
+            fieldErrors: {},
+            retryAfterSeconds: null,
+            status: 422,
+          },
+        }),
+      );
+      const effects = setup();
+
+      collect(effects.redirectAfterSave$);
+
+      expect(navigateByUrl).not.toHaveBeenCalled();
+    });
+
+    it('archiving, unarchiving and deleting do not navigate', () => {
+      actions$ = of(
+        HabitsActions.archiveSuccess({ habit: HABIT }),
+        HabitsActions.unarchiveSuccess({ habit: HABIT }),
+        HabitsActions.deleteSuccess({ id: 1 }),
+      );
+      const effects = setup();
+
+      collect(effects.redirectAfterSave$);
+      collect(effects.notifySaved$);
+
+      expect(navigateByUrl).not.toHaveBeenCalled();
       expect(toasts()).toEqual([]);
     });
   });

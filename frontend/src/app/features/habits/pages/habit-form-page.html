@@ -1,0 +1,104 @@
+<main class="mx-auto flex max-w-[560px] flex-col gap-6 p-4 sm:p-6">
+  <header class="flex items-center justify-between gap-4">
+    <h1 class="font-display text-h1 text-ink">{{ isEdit ? 'Edit habit' : 'New habit' }}</h1>
+    <a app-button variant="ghost" size="sm" routerLink="/habits">Cancel</a>
+  </header>
+
+  @if (notFound()) {
+    <div
+      data-testid="not-found"
+      class="flex flex-col items-start gap-3 rounded-md border border-border bg-surface p-4"
+    >
+      <h2 class="font-display text-h2 text-ink">This habit doesn't exist</h2>
+      <p class="text-ink-muted">It may have been deleted.</p>
+      <a app-button variant="secondary" routerLink="/habits">Back to habits</a>
+    </div>
+  } @else if (searching()) {
+    <div class="flex flex-col gap-3" aria-busy="true">
+      <app-skeleton variant="line" />
+      <app-skeleton variant="card" />
+    </div>
+  } @else if (lookupFailed()) {
+    <div
+      role="alert"
+      class="flex flex-col items-start gap-3 rounded-md border border-danger bg-surface p-4"
+    >
+      <p class="text-ink">We couldn't load this habit. Check your connection and try again.</p>
+      <button app-button variant="secondary" size="sm" data-testid="retry" (click)="retryLookup()">
+        Try again
+      </button>
+    </div>
+  } @else if (formVisible()) {
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="flex flex-col gap-6">
+      @if (formError()) {
+        <p
+          role="alert"
+          data-testid="form-error"
+          class="rounded-md border border-danger bg-surface p-3 text-ink"
+        >
+          We couldn't save the habit. Please check the fields and try again.
+        </p>
+      }
+
+      <app-text-field
+        label="Name"
+        hint="Between 2 and 60 characters."
+        placeholder="Study English"
+        autocomplete="off"
+        formControlName="name"
+        [error]="nameError()"
+      />
+
+      <div class="flex flex-col gap-2">
+        <p class="font-bold text-ink">Color</p>
+        <app-color-picker label="Color" formControlName="color" />
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <p class="font-bold text-ink">Icon</p>
+        <app-icon-picker label="Icon" formControlName="icon" />
+      </div>
+
+      <fieldset class="flex flex-col gap-3 border-0 p-0">
+        <legend class="mb-1 p-0 font-bold text-ink">Frequency</legend>
+        <div class="flex flex-wrap gap-x-6 gap-y-2">
+          <span class="flex items-center gap-2">
+            <input
+              id="frequency-every"
+              type="radio"
+              name="frequency"
+              value="every"
+              formControlName="frequency"
+              class="size-5 accent-primary"
+            />
+            <label for="frequency-every" class="text-ink">Every day</label>
+          </span>
+          <span class="flex items-center gap-2">
+            <input
+              id="frequency-specific"
+              type="radio"
+              name="frequency"
+              value="specific"
+              formControlName="frequency"
+              class="size-5 accent-primary"
+            />
+            <label for="frequency-specific" class="text-ink">Specific days</label>
+          </span>
+        </div>
+
+        @if (frequency() === 'specific') {
+          <app-weekday-picker label="Days of the week" formControlName="weekdays" />
+          @if (weekdaysServerError(); as message) {
+            <p role="alert" data-testid="weekdays-server-error" class="text-danger">
+              {{ message }}
+            </p>
+          }
+        }
+      </fieldset>
+
+      <button app-button type="submit" [loading]="loading()" [disabled]="!canSave()">
+        Save habit
+      </button>
+    </form>
+  }
+</main>
