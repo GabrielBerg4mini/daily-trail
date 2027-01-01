@@ -12,6 +12,12 @@ export interface ApiFailure {
   fieldErrors: Record<string, string[]>;
   /** Seconds to wait before trying again (429 `Retry-After`), or `null`. */
   retryAfterSeconds: number | null;
+  /**
+   * HTTP status (`0` when the server was not reached), or `null` when the failure did not come from an
+   * HTTP response (e.g. a body that is not what the contract promises). Lets a feature know whether the
+   * error interceptor already told the person (network, 401, 429, 5xx).
+   */
+  status: number | null;
 }
 
 /** Whatever went wrong becomes an `ApiFailure`. */
@@ -25,6 +31,7 @@ export function toApiFailure(error: unknown): ApiFailure {
         message: apiError.message,
         fieldErrors: narrowFieldErrors(apiError.errors),
         retryAfterSeconds: retryAfterSeconds(error),
+        status: error.status,
       };
     }
   }
@@ -34,6 +41,7 @@ export function toApiFailure(error: unknown): ApiFailure {
     message: 'Unable to complete the request.',
     fieldErrors: {},
     retryAfterSeconds: null,
+    status: error instanceof HttpErrorResponse ? error.status : null,
   };
 }
 

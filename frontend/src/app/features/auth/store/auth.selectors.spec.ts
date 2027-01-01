@@ -40,6 +40,7 @@ describe('auth selectors', () => {
       message: 'Invalid.',
       fieldErrors: { email: ['This email is already in use.'] },
       retryAfterSeconds: null,
+      status: null,
     };
     const state = root({ ...initialAuthState, status: 'error', error: failure });
 

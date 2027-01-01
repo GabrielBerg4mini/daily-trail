@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 
 import { Button } from '../../../shared/ui/button/button';
@@ -8,7 +9,7 @@ import { selectUser } from '../../auth/store/auth.selectors';
 /** Placeholder so the sign-in flow has somewhere to land. T-045 replaces it with the real "Today" page. */
 @Component({
   selector: 'app-today-page',
-  imports: [Button],
+  imports: [Button, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './today-page.html',
 })

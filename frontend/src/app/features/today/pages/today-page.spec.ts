@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Action, ActionsSubject, provideState, provideStore, Store } from '@ngrx/store';
 
 import { AuthActions } from '../../auth/store/auth.actions';
@@ -10,7 +11,7 @@ describe('TodayPage (placeholder until T-045)', () => {
 
   function render() {
     TestBed.configureTestingModule({
-      providers: [provideStore(), provideState(AUTH_FEATURE_KEY, authReducer)],
+      providers: [provideRouter([]), provideStore(), provideState(AUTH_FEATURE_KEY, authReducer)],
     });
     dispatched.length = 0;
     TestBed.inject(ActionsSubject).subscribe((action) => dispatched.push(action));
@@ -29,6 +30,12 @@ describe('TodayPage (placeholder until T-045)', () => {
 
   it('greets the signed-in user by name', () => {
     expect((render().nativeElement as HTMLElement).textContent).toContain('Hello, Ana');
+  });
+
+  it('links to the habits page', () => {
+    const link = (render().nativeElement as HTMLElement).querySelector('a[href="/habits"]');
+
+    expect(link?.textContent).toContain('Manage habits');
   });
 
   it('signs out when the button is clicked', () => {

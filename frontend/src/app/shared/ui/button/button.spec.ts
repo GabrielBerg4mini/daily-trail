@@ -125,3 +125,25 @@ describe('Button', () => {
     });
   });
 });
+
+@Component({
+  imports: [Button],
+  template: `<a app-button variant="secondary" size="sm" href="/habits/new">New habit</a>`,
+})
+class LinkHostComponent {}
+
+describe('Button used on a link', () => {
+  it('looks like a button but stays a link: no button type, never "disabled"', () => {
+    const fixture = TestBed.createComponent(LinkHostComponent);
+    fixture.detectChanges();
+    const link = (fixture.nativeElement as HTMLElement).querySelector('a');
+
+    expect(link?.classList.contains('btn')).toBe(true);
+    expect(link?.classList.contains('btn--secondary')).toBe(true);
+    expect(link?.classList.contains('btn--sm')).toBe(true);
+    // `type` on an <a> means "media type of the target": it must not be set to "button".
+    expect(link?.hasAttribute('type')).toBe(false);
+    expect(link?.hasAttribute('disabled')).toBe(false);
+    expect(link?.getAttribute('href')).toBe('/habits/new');
+  });
+});

@@ -248,57 +248,63 @@ describe('HabitsEffects', () => {
     );
   });
 
-  describe('notifications of failure (decided by code, never by message)', () => {
+  describe('notifications of failure (decided by code and status, never by message)', () => {
     const fail = (...emitted: Action[]) => {
       actions$ = of(...emitted);
       collect(setup().notifyFailure$);
     };
-    const failure = (code: string | null) =>
-      ({ code, message: 'server text', fieldErrors: {}, retryAfterSeconds: null }) as never;
+    const failure = (code: string | null, status: number | null) =>
+      ({ code, message: 'server text', fieldErrors: {}, retryAfterSeconds: null, status }) as never;
 
-    it('shows a toast when a list fails to load', () => {
-      fail(HabitsActions.loadFailure({ failure: failure(null) }));
+    it('toasts a response that does not follow the contract (nobody else told the person)', () => {
+      fail(HabitsActions.loadFailure({ failure: failure(null, null) }));
 
       expect(toasts()).toEqual(['Something went wrong. Please try again.']);
     });
 
-    it('explains a habit that no longer exists', () => {
-      fail(HabitsActions.archiveFailure({ failure: failure('NOT_FOUND') }));
+    it('explains a habit that no longer exists (404)', () => {
+      fail(HabitsActions.archiveFailure({ failure: failure('NOT_FOUND', 404) }));
 
       expect(toasts()).toEqual(['This habit no longer exists.']);
     });
 
-    it('explains the rate limit', () => {
-      fail(HabitsActions.deleteFailure({ failure: failure('TOO_MANY_REQUESTS') }));
+    it('toasts other client errors with our own generic words', () => {
+      fail(HabitsActions.deleteFailure({ failure: failure('REQUEST_REJECTED', 400) }));
 
-      expect(toasts()).toEqual(['Too many requests. Please wait a moment and try again.']);
+      expect(toasts()).toEqual(['Something went wrong. Please try again.']);
     });
 
     it('never shows the server message', () => {
-      fail(HabitsActions.unarchiveFailure({ failure: failure('INTERNAL_ERROR') }));
+      fail(HabitsActions.unarchiveFailure({ failure: failure('REQUEST_REJECTED', 400) }));
 
       expect(toasts().join(' ')).not.toContain('server text');
     });
 
+    it.each([
+      ['a 401', 'UNAUTHENTICATED', 401],
+      ['the rate limit (429)', 'TOO_MANY_REQUESTS', 429],
+      ['a server error (500)', 'INTERNAL_ERROR', 500],
+      ['a server error without the contract body (502)', null, 502],
+      ['no connection (status 0)', null, 0],
+    ])(
+      'stays quiet on %s: the error interceptor already told the person',
+      (_name, code, status) => {
+        fail(
+          HabitsActions.loadFailure({ failure: failure(code, status) }),
+          HabitsActions.archiveFailure({ failure: failure(code, status) }),
+        );
+
+        expect(toasts()).toEqual([]);
+      },
+    );
+
     it('leaves a form validation error to the form (no toast)', () => {
       fail(
-        HabitsActions.createFailure({ failure: failure('VALIDATION_ERROR') }),
-        HabitsActions.updateFailure({ failure: failure('VALIDATION_ERROR') }),
+        HabitsActions.createFailure({ failure: failure('VALIDATION_ERROR', 422) }),
+        HabitsActions.updateFailure({ failure: failure('VALIDATION_ERROR', 422) }),
       );
 
       expect(toasts()).toEqual([]);
-    });
-
-    it('stays quiet on a 401: the error interceptor already told the person', () => {
-      fail(HabitsActions.loadFailure({ failure: failure('UNAUTHENTICATED') }));
-
-      expect(toasts()).toEqual([]);
-    });
-
-    it('still toasts a create failure that is not a validation error', () => {
-      fail(HabitsActions.createFailure({ failure: failure('TOO_MANY_REQUESTS') }));
-
-      expect(toasts()).toHaveLength(1);
     });
   });
 });

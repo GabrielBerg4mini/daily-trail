@@ -21,14 +21,17 @@ import { HabitsActions } from './habits.actions';
 
 /** Words for the person, chosen by the contract's `code`; the server's `message` is never shown. */
 function messageFor(failure: ApiFailure): string {
-  switch (failure.code) {
-    case 'NOT_FOUND':
-      return 'This habit no longer exists.';
-    case 'TOO_MANY_REQUESTS':
-      return 'Too many requests. Please wait a moment and try again.';
-    default:
-      return 'Something went wrong. Please try again.';
-  }
+  return failure.code === 'NOT_FOUND'
+    ? 'This habit no longer exists.'
+    : 'Something went wrong. Please try again.';
+}
+
+/**
+ * The error interceptor already shows a toast for these (no connection, 401, 429, 5xx): a second one
+ * from here would stack two messages about the same failure.
+ */
+function announcedByInterceptor({ status }: ApiFailure): boolean {
+  return status !== null && (status === 0 || status === 401 || status === 429 || status >= 500);
 }
 
 @Injectable()
@@ -130,8 +133,8 @@ export class HabitsEffects {
   );
 
   /**
-   * A toast for failures the person cannot fix in a form. A 422 on create/update is shown by the form
-   * itself (T-034); a 401 was already announced by the error interceptor.
+   * A toast for failures nobody else announces. Not here: a 422 on create/update (the form shows it,
+   * T-034) and what the error interceptor already told the person (network, 401, 429, 5xx).
    */
   readonly notifyFailure$: Observable<Action> = createEffect(
     () =>
@@ -150,7 +153,7 @@ export class HabitsEffects {
             (type === HabitsActions.createFailure.type ||
               type === HabitsActions.updateFailure.type);
 
-          if (failure.code !== 'UNAUTHENTICATED' && !formHandlesIt) {
+          if (!formHandlesIt && !announcedByInterceptor(failure)) {
             this.notifications.error(messageFor(failure));
           }
         }),

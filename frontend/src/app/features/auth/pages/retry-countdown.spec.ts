@@ -10,6 +10,7 @@ const failure = (code: AuthFailure['code'], retryAfterSeconds: number | null): A
   message: 'x',
   fieldErrors: {},
   retryAfterSeconds,
+  status: null,
 });
 
 describe('retryCountdown', () => {

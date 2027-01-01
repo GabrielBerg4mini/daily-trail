@@ -13,6 +13,7 @@ const failure = (over: Partial<AuthFailure>): AuthFailure => ({
   message: 'Invalid credentials.',
   fieldErrors: {},
   retryAfterSeconds: null,
+  status: null,
   ...over,
 });
 

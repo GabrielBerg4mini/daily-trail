@@ -11,6 +11,7 @@ const FAILURE: AuthFailure = {
   message: 'Invalid credentials.',
   fieldErrors: {},
   retryAfterSeconds: null,
+  status: null,
 };
 
 describe('authReducer', () => {
