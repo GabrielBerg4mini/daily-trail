@@ -86,7 +86,7 @@ Limites de taxa (C-04): `login` 5/min por e-mail + IP; `register` 5/min por IP; 
 | `POST /auth/logout` | `AuthController@logout` | 60/min | revoga token atual |
 | `GET /auth/me` | `AuthController@me` | 60/min | |
 | `GET /habits` | `HabitController@index` | 60/min | `?archived=true` |
-| `POST /habits` | `HabitController@store` | 60/min | `StoreHabitRequest` |
+| `POST /habits` | `HabitController@store` | 60/min | `HabitRequest` (o mesmo no `PUT`: dono checado antes da validação) |
 | `PUT /habits/{habit}` | `HabitController@update` | 60/min | Policy `update`; última escrita vence (C-09) |
 | `PATCH /habits/{habit}/archive` | `HabitController@archive` | 60/min | Policy `update` |
 | `PATCH /habits/{habit}/unarchive` | `HabitController@unarchive` | 60/min | Policy `update` |
