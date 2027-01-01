@@ -42,6 +42,13 @@ return Application::configure(basePath: dirname(__DIR__))
             ? ApiError::response(ErrorCode::NotFound, 'Resource not found.', 404)
             : null);
 
+        // A Policy that denies "as not found" (RN-06: someone else's habit) reaches here already turned
+        // into a plain HttpException with status 404 (Laravel converts it before the renderers run).
+        // It must look exactly like an id that does not exist, so the existence of the resource is not revealed.
+        $exceptions->render(fn (HttpExceptionInterface $e, Request $request) => $isApi($request) && $e->getStatusCode() === 404
+            ? ApiError::response(ErrorCode::NotFound, 'Resource not found.', 404)
+            : null);
+
         $exceptions->render(fn (ValidationException $e, Request $request) => $isApi($request)
             ? ApiError::response(
                 ErrorCode::ValidationError,

@@ -53,7 +53,7 @@ Gotchas that already cost time:
 - Frontend: standalone, zoneless, signals; NgRx for state; folder layout per `docs/04-frontend-architecture.md`. Lint forbids `innerHTML` and `bypassSecurityTrust*` (C-03). Backend layout per `docs/05-backend-architecture.md`.
 - **Front data layer (ADR-0014)**: the API is snake_case, the front is camelCase. DTOs are only the generated types; components/store use camelCase domain models; explicit mappers (with tests) live in `data-access/`, the only place with `HttpClient`. If a DTO is already camelCase, alias it, no mapper. No `any` (type-aware lint `no-unsafe-*`), `noUncheckedIndexedAccess` and `strictTemplates` are on; border data is `unknown` and narrowed.
 - Versions are pinned (images, lockfiles, exact versions for Storybook/Playwright). The Playwright npm version must equal the Docker image version.
-- Backlog: `docs/06-backlog.md` (T-0xx). Done so far: T-001..T-006, T-010..T-017, T-020..T-023, T-067. Next: T-030 (habits migration/model, backend) and T-031 (CRUD + Policy). T-032 (habits slice) follows. IDs are never renumbered (C-12).
+- Backlog: `docs/06-backlog.md` (T-0xx). Done so far: T-001..T-006, T-010..T-017, T-020..T-023, T-030, T-031, T-067. Next: T-032 (habits slice, front), then T-033/T-034/T-035 (list, form, archive/delete pages). IDs are never renumbered (C-12).
 
 ## Open decisions (ask before assuming)
 
@@ -64,7 +64,7 @@ Gotchas that already cost time:
 ## Security backlog (first review, 2026-12-22, handle in the tickets named)
 
 - Auth API (T-020/T-021) is done and recorded in ADR-0016. Password is capped at 72 bytes (`MaxBytes` rule, bcrypt). CORS origins come from `FRONTEND_URL` (comma-separated: :4200 and :4300).
-- With the first per-user resource (T-030+): Policy denials must answer 404 `NOT_FOUND` (RN-06), not 403; scope queries through `$request->user()->habits()`.
+- Per-user resources (habits, T-031, done): Policy denials answer 404 `NOT_FOUND` (RN-06), not 403 (`Response::denyAsNotFound()`; `bootstrap/app.php` maps any 404 HttpException to `NOT_FOUND`); owner is checked in `authorize()` BEFORE validation; list queries go through `$request->user()->habits()`. Keep this pattern for logs (T-042) and any new per-user resource.
 - Narrow CORS `allowed_methods`/`allowed_headers` from `*` to what is used; set `APP_DEBUG=false` in any production env; remove the `welcome` route in `routes/web.php`; `backend/.env.example` says sqlite while compose uses MySQL.
 - T-068: `request_id` in JSON logs does not exist yet (C-06).
 
