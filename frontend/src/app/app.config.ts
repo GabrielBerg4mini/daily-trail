@@ -20,6 +20,8 @@ import { maskSecrets } from './core/store/mask-secrets';
 import { AuthEffects } from './features/auth/store/auth.effects';
 import { AuthActions } from './features/auth/store/auth.actions';
 import { AUTH_FEATURE_KEY, authReducer } from './features/auth/store/auth.reducer';
+import { HabitsEffects } from './features/habits/store/habits.effects';
+import { HABITS_FEATURE_KEY, habitsReducer } from './features/habits/store/habits.reducer';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -31,7 +33,8 @@ export const appConfig: ApplicationConfig = {
     // NgRx: slices (auth, habits, logs) are added per feature, with provideState/provideEffects.
     provideStore(),
     provideState(AUTH_FEATURE_KEY, authReducer),
-    provideEffects(AuthEffects),
+    provideState(HABITS_FEATURE_KEY, habitsReducer),
+    provideEffects(AuthEffects, HabitsEffects),
     // On every startup, find out whether the stored token still belongs to a valid session.
     provideAppInitializer(() => {
       inject(Store).dispatch(AuthActions.restoreSession());

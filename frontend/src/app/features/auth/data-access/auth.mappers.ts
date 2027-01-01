@@ -1,8 +1,6 @@
-import { HttpErrorResponse } from '@angular/common/http';
-
-import { parseApiError, retryAfterSeconds } from '../../../core/http/api-error';
+import { toApiFailure } from '../../../core/http/api-failure';
 import type { LoginRequest, RegisterRequest } from '../../../shared/models/api.types';
-import type { AuthFailure, AuthUser, Credentials, Registration, Session } from './auth.models';
+import type { AuthUser, Credentials, Registration, Session } from './auth.models';
 
 /**
  * Mappers between the API (snake_case DTOs) and the domain (camelCase), ADR-0014.
@@ -52,43 +50,8 @@ export function toSession(body: unknown): Session {
   throw new Error('Unexpected response: not a session.');
 }
 
-/** Whatever went wrong becomes an `AuthFailure`; screens decide by `code`, never by `message`. */
-export function toAuthFailure(error: unknown): AuthFailure {
-  if (error instanceof HttpErrorResponse) {
-    const apiError = parseApiError(error);
-
-    if (apiError) {
-      return {
-        code: apiError.code,
-        message: apiError.message,
-        fieldErrors: narrowFieldErrors(apiError.errors),
-        retryAfterSeconds: retryAfterSeconds(error),
-      };
-    }
-  }
-
-  return {
-    code: null,
-    message: 'Unable to complete the request.',
-    fieldErrors: {},
-    retryAfterSeconds: null,
-  };
-}
-
-function narrowFieldErrors(errors: unknown): Record<string, string[]> {
-  if (!isRecord(errors)) {
-    return {};
-  }
-
-  const result: Record<string, string[]> = {};
-  for (const [field, messages] of Object.entries(errors)) {
-    if (Array.isArray(messages)) {
-      result[field] = messages.filter((m): m is string => typeof m === 'string');
-    }
-  }
-
-  return result;
-}
+/** Auth failures are the generic API failure (shared with the other features). */
+export const toAuthFailure = toApiFailure;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

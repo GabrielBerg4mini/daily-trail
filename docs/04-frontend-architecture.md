@@ -85,8 +85,13 @@ Query param da semana mantém a navegação reproduzível (recarregar mantém a 
 Actions: `login`, `register` (cada um com `Success`/`Failure`), `restoreSession` (`Success`/`Failure`), `logout`, `loggedOut`, `sessionExpired` (401 vindo do `errorInterceptor`), `clearError`.
 `sessionReady` fica `false` até o app saber se o token guardado ainda vale; os guards (T-023) esperam por ele, para recarregar uma página privada não piscar a tela de login. O `restoreSession` roda na partida (`provideAppInitializer`); sem token não chama a API, e se a API estiver fora do ar o token é mantido para a próxima recarga tentar de novo. O `login`/`register` usam `exhaustMap` (clique duplo não gasta o limite de 5/min).
 
-**habits:** entidades (`@ngrx/entity`), `status`, `error`, filtro de arquivados.
-Actions: `load`, `loadSuccess/Failure`, `create`, `update`, `archive`, `unarchive`, `delete` (+ sucessos/falhas).
+**habits (T-032):** entidades (`@ngrx/entity`, ordenadas por id), `status` (`idle|loading|error`), `error` (`ApiFailure`, o mesmo formato do auth: `code`, `message`, `fieldErrors`, `retryAfterSeconds`) e `showArchived` (qual lista a página mostra).
+Actions: `load({archived})`, `create`, `update`, `archive`, `unarchive`, `delete` (cada uma com `Success`/`Failure`) e `clearError`.
+- **Uma coleção só, duas listas:** ativos e arquivados ficam no mesmo `EntityState`; os selectors (`selectActiveHabits`, `selectArchivedHabits`, `selectVisibleHabits`) separam por `archivedAt`. Um `loadSuccess` troca só a lista que foi carregada (e remove o hábito que o servidor não devolveu mais), então recarregar os ativos não apaga os arquivados.
+- **Concorrência:** `load` usa `switchMap` (só a última lista conta) com `takeUntil(loggedOut, sessionExpired)`, para uma resposta atrasada não encher o estado de quem já saiu; `create` usa `exhaustMap` (clique duplo não cria dois hábitos); `update`/`archive`/`unarchive`/`delete` usam `concatMap` (saem na ordem em que a pessoa fez).
+- **Privacidade:** o slice volta ao estado inicial em `loggedOut`, `sessionExpired`, `loginSuccess` e `registerSuccess`. Sem isso, quem entrasse depois no mesmo navegador teria os hábitos do anterior na memória (e no Redux DevTools). Recarregar a página (`restoreSessionSuccess`) não limpa, porque é a mesma sessão.
+- **Erros:** um 422 de `create`/`update` fica no `error.fieldErrors` para o formulário (T-034) mostrar; as demais falhas viram toast escolhido pelo `code` (nunca pela `message`), e o 401 já foi avisado pelo interceptor. O tipo de falha (`ApiFailure`) foi movido para `core/http/api-failure.ts` e o auth passou a reaproveitá-lo.
+- **Sem otimismo por ora:** diferente de `logs`, aqui a tela espera a resposta do servidor antes de mudar (criar/editar/arquivar são raros e o 422 precisa voltar para o formulário).
 
 **logs / today:** mapa `{ [habitId]: { [date]: boolean } }` mais `todayView` (hábitos esperados + progresso).
 Actions: `toggleRequested({habitId, date, done})` → reducer aplica **otimista**; effect chama API com `groupBy(habitId + date)` e `concatMap` dentro de cada grupo (ADR-0005) → `toggleConfirmed` ou `toggleReverted` (+ toast).
